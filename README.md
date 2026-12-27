@@ -8,7 +8,7 @@ Remove Gemini logo overlays from your own images and videos, directly in your br
 
 **Download:** https://github.com/leha-os/clean-mark/releases/latest
 
-Current version: **v1.0.1**. See [CHANGELOG.md](CHANGELOG.md).
+Current version: **v1.0.2**. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Features
 - Batch image and video processing, fully local in your browser
