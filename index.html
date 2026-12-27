@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>LEHA CleanMark — Xóa Logo Gemini Ảnh/Video</title>
-  <meta name="description" content="LEHA CleanMark — Công cụ xóa logo Gemini trên ảnh và video ngay trên trình duyệt bằng Reverse Alpha Unblending, giữ nguyên độ phân giải gốc, hỗ trợ xử lý hàng loạt và tải ZIP." />
+  <meta name="description" content="LEHA CleanMark — Công cụ xóa logo Gemini trên ảnh và video ngay trên trình duyệt, giữ nguyên độ phân giải gốc, hỗ trợ xử lý hàng loạt và tải ZIP." />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E2E24'/%3E%3Crect x='6' y='6' width='52' height='52' rx='10' fill='none' stroke='%23C6A15B' stroke-width='2' stroke-opacity='0.65'/%3E%3Cpath d='M32 14L36.2 27.8L50 32L36.2 36.2L32 50L27.8 36.2L14 32L27.8 27.8Z' fill='none' stroke='%23C6A15B' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cline x1='17' y1='47' x2='47' y2='17' stroke='%23F5F5F3' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js" defer></script>
   <style>
@@ -80,6 +80,17 @@
       display: flex;
       flex-direction: column;
       min-height: 100vh;
+    }
+
+    /* Visually hidden file inputs (Safari/iOS/Desktop safe) */
+    .sr-file-input {
+      position: fixed;
+      top: -9999px;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
     }
 
     /* Header */
@@ -201,7 +212,7 @@
     .workspace {
       flex: 1;
       display: grid;
-      grid-template-columns: 312px minmax(0, 1fr) 286px;
+      grid-template-columns: 310px minmax(0, 1fr) 290px;
       gap: 10px;
       padding: 10px;
       min-height: 0;
@@ -246,7 +257,7 @@
     .panel-body {
       flex: 1;
       overflow-y: auto;
-      padding: 9px 10px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -254,13 +265,16 @@
 
     /* Dropzone */
     .drop-zone {
+      display: block;
+      width: 100%;
       border: 1.5px dashed var(--border-strong);
       border-radius: var(--radius-sm);
       background: var(--bg-page);
-      padding: 10px;
+      padding: 11px 10px;
       text-align: center;
       cursor: pointer;
       transition: border-color 0.15s, background 0.15s;
+      user-select: none;
     }
 
     .drop-zone:hover,
@@ -277,7 +291,7 @@
     }
 
     .drop-sub {
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--text-muted);
     }
 
@@ -301,25 +315,24 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
     }
 
     .seg-group {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 3px;
+      gap: 4px;
       background: var(--bg-page);
       padding: 3px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-color);
     }
 
-    .seg-group.cols-3 {
-      grid-template-columns: repeat(3, 1fr);
+    .seg-group.cols-2x2 {
+      grid-template-columns: repeat(2, 1fr);
     }
 
     .seg-btn {
-      height: 26px;
+      height: 27px;
       border: 1px solid transparent;
       border-radius: 6px;
       background: transparent;
@@ -367,30 +380,13 @@
       align-items: center;
       font-size: 11.5px;
       color: var(--text-secondary);
-      gap: 4px;
     }
 
     .slider-val {
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--text-primary);
       font-weight: 600;
-      white-space: nowrap;
-    }
-
-    .inline-link-btn {
-      border: none;
-      background: transparent;
-      color: var(--status-ok);
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      padding: 0;
-      text-decoration: underline;
-    }
-
-    .inline-link-btn:hover {
-      color: var(--brand-dark);
     }
 
     input[type="range"] {
@@ -407,8 +403,8 @@
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 13px;
-      height: 13px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
       background: var(--brand-dark);
       border: 2px solid var(--accent-gold);
@@ -416,8 +412,8 @@
     }
 
     input[type="range"]::-moz-range-thumb {
-      width: 13px;
-      height: 13px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
       background: var(--brand-dark);
       border: 2px solid var(--accent-gold);
@@ -427,53 +423,28 @@
     .mini-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 5px;
-    }
-
-    .hint-text {
-      font-size: 11px;
-      color: var(--text-muted);
-      line-height: 1.35;
-    }
-
-    .calib-note {
-      font-size: 11px;
-      padding: 5px 7px;
-      border-radius: 6px;
-      background: var(--status-ok-bg);
-      color: var(--status-ok);
-      border: 1px solid rgba(22, 107, 77, 0.2);
-      display: none;
-      line-height: 1.3;
-    }
-
-    .calib-note.warn {
-      background: var(--status-err-bg);
-      color: var(--status-err);
-      border-color: rgba(180, 35, 24, 0.25);
-    }
-
-    .calib-note.visible {
-      display: block;
+      gap: 6px;
     }
 
     /* Buttons */
     .btn {
-      height: 32px;
+      height: 33px;
       padding: 0 10px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-strong);
       background: var(--bg-card);
       color: var(--text-primary);
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 6px;
       transition: background 0.15s, border-color 0.15s, opacity 0.15s;
       white-space: nowrap;
+      text-decoration: none;
+      user-select: none;
     }
 
     .btn:hover:not(:disabled) {
@@ -487,8 +458,8 @@
     }
 
     .btn-sm {
-      height: 26px;
-      font-size: 11.5px;
+      height: 27px;
+      font-size: 12px;
       padding: 0 8px;
     }
 
@@ -560,17 +531,17 @@
 
     .preview-filename {
       font-weight: 600;
-      font-size: 12.5px;
+      font-size: 13px;
       color: var(--text-primary);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      max-width: 210px;
+      max-width: 220px;
     }
 
     .preview-meta {
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--text-muted);
       white-space: nowrap;
     }
@@ -578,7 +549,7 @@
     .preview-controls {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
@@ -591,13 +562,13 @@
     }
 
     .zoom-btn {
-      height: 26px;
+      height: 27px;
       padding: 0 8px;
       border: none;
       border-right: 1px solid var(--border-color);
       background: transparent;
       color: var(--text-secondary);
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
@@ -626,11 +597,6 @@
       justify-content: center;
       padding: 14px;
       min-height: 280px;
-    }
-
-    .stage-viewport.zoomed-corner {
-      align-items: flex-start;
-      justify-content: flex-start;
     }
 
     .stage-empty {
@@ -676,10 +642,6 @@
       width: 100%;
       height: 100%;
       display: block;
-    }
-
-    .stage-canvas {
-      image-rendering: pixelated;
     }
 
     .stage-video {
@@ -753,12 +715,12 @@
     .compare-tag.before { left: 8px; }
     .compare-tag.after { right: 8px; border: 1px solid rgba(198, 161, 91, 0.55); }
 
-    /* Transparent Interactive Logo Box (no tint so faint logo residue is 100% visible) */
+    /* Interactive Logo Box Overlay */
     .logo-box {
       position: absolute;
       z-index: 8;
-      border: 1.5px dashed rgba(198, 161, 91, 0.95);
-      background: transparent;
+      border: 2px solid var(--accent-gold);
+      background: rgba(198, 161, 91, 0.08);
       cursor: move;
       touch-action: none;
       box-sizing: border-box;
@@ -770,11 +732,11 @@
 
     .logo-box-label {
       position: absolute;
-      top: -19px;
+      top: -20px;
       left: -2px;
       background: var(--brand-dark);
       color: var(--accent-gold);
-      font-size: 10px;
+      font-size: 10.5px;
       font-family: var(--font-mono);
       font-weight: 600;
       padding: 1px 5px;
@@ -785,8 +747,8 @@
 
     .resize-handle {
       position: absolute;
-      width: 9px;
-      height: 9px;
+      width: 10px;
+      height: 10px;
       background: #FFFFFF;
       border: 2px solid var(--brand-dark);
       border-radius: 2px;
@@ -862,7 +824,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--text-secondary);
       flex-wrap: wrap;
     }
@@ -874,7 +836,7 @@
     .video-bar-controls {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
@@ -1057,7 +1019,7 @@
 
     .modal-card {
       width: 100%;
-      max-width: 450px;
+      max-width: 440px;
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: var(--radius);
@@ -1126,7 +1088,7 @@
       flex-direction: column;
       gap: 6px;
       pointer-events: none;
-      max-width: 340px;
+      max-width: 320px;
     }
 
     .toast {
@@ -1151,7 +1113,7 @@
     /* Responsive Breakpoints */
     @media (max-width: 1160px) {
       .workspace {
-        grid-template-columns: 304px minmax(0, 1fr);
+        grid-template-columns: 300px minmax(0, 1fr);
         grid-template-rows: minmax(420px, 1fr) 230px;
         overflow-y: auto;
       }
@@ -1164,17 +1126,13 @@
     }
 
     @media (max-width: 820px) {
-      body {
-        height: auto;
-      }
+      body { height: auto; }
       .app-header {
         height: auto;
         padding: 8px 10px;
         flex-wrap: wrap;
       }
-      .brand-sub {
-        display: none;
-      }
+      .brand-sub { display: none; }
       .workspace {
         grid-template-columns: 1fr;
         grid-template-rows: auto;
@@ -1199,6 +1157,10 @@
   </style>
 </head>
 <body>
+  <!-- Detached File Inputs (placed outside dropzone to prevent click-bubbling loop) -->
+  <input id="fileInput" class="sr-file-input" type="file" multiple accept="image/*,video/*,.jpg,.jpeg,.png,.webp,.mp4,.webm,.mov" />
+  <input id="configFileInput" class="sr-file-input" type="file" accept="application/json,.json" />
+
   <!-- Header -->
   <header class="app-header">
     <div class="brand-group">
@@ -1210,13 +1172,13 @@
       </svg>
       <div class="brand-text">
         <div class="brand-title">LEHA <span>CleanMark</span></div>
-        <div class="brand-sub">Khử trong suốt &amp; Xóa logo Gemini Ảnh/Video — 100% xử lý cục bộ</div>
+        <div class="brand-sub">Xóa logo Gemini trên Ảnh/Video — Khử trong suốt &amp; Inpaint chống bóng mờ</div>
       </div>
     </div>
     <div class="header-actions">
-      <div class="engine-indicator" title="Trạng thái bộ xử lý">
-        <span id="cvStatusDot" class="status-dot ready"></span>
-        <span id="cvStatusText">Reverse Alpha: Sẵn sàng</span>
+      <div class="engine-indicator" title="Trạng thái bộ xử lý Inpaint">
+        <span id="cvStatusDot" class="status-dot"></span>
+        <span id="cvStatusText">Inpaint: Sẵn sàng tải</span>
       </div>
       <button type="button" class="hdr-btn" id="btnImportExport" title="Sao lưu/Khôi phục thiết lập">Cấu hình</button>
       <button type="button" class="hdr-btn" id="btnThemeToggle" title="Chuyển giao diện Sáng/Tối">Sáng/Tối</button>
@@ -1233,107 +1195,51 @@
         <span class="panel-head-sub" id="activeTypeLabel">Chưa chọn file</span>
       </div>
       <div class="panel-body">
-        <!-- Upload Box -->
-        <div id="dropZone" class="drop-zone" role="button" tabindex="0" aria-label="Tải lên ảnh hoặc video">
+        <!-- Upload Box (native label opens file dialog reliably across all browsers) -->
+        <label id="dropZone" for="fileInput" class="drop-zone" tabindex="0" aria-label="Tải lên ảnh hoặc video">
           <div class="drop-title">Kéo thả hoặc bấm để chọn file</div>
           <div class="drop-sub">JPG/PNG/WEBP/MP4/WEBM/MOV — Hỗ trợ nhiều file</div>
-          <input id="fileInput" type="file" multiple hidden accept="image/jpeg,image/png,image/webp,video/mp4,video/webm,video/quicktime,.jpg,.jpeg,.png,.webp,.mp4,.webm,.mov" />
-        </div>
+        </label>
 
-        <!-- Removal Method -->
-        <div class="ctrl-section">
-          <div class="ctrl-section-title"><span>Chế độ xóa logo</span></div>
-          <div class="seg-group">
-            <button type="button" class="seg-btn active" id="fillUnblend" data-fill="unblend" title="Đảo ngược pha màu trong suốt, giữ nguyên 100% vật thể bay ngang qua khung">Khử trong suốt</button>
-            <button type="button" class="seg-btn" id="fillInpaint" data-fill="inpaint" title="OpenCV Telea/Patch JS tái tạo vùng logo đặc">Inpaint</button>
-            <button type="button" class="seg-btn" id="fillMirror" data-fill="mirror" title="Lấy mảng kế bên sạch nhất lật/dịch sang kèm cân bằng sáng">Clone Mirror</button>
-            <button type="button" class="seg-btn" id="fillBlur" data-fill="blur" title="Nội suy mượt biên ngoài cho nền trơn">Blur nhẹ</button>
-          </div>
-          <div id="fillModeHint" class="hint-text">
-            Đảo ngược lớp phủ trắng bán trong suốt của Gemini, giữ nguyên vật thể bay ngang khung.
-          </div>
-        </div>
-
-        <!-- Detection & Mask Shape -->
+        <!-- Detection & Mask Precision -->
         <div class="ctrl-section">
           <div class="ctrl-section-title">
-            <span>Định vị &amp; Hình mask</span>
+            <span>Định vị &amp; Vùng mask</span>
             <span id="detectBadge" style="font-weight:500;text-transform:none;color:var(--accent-gold);">Tự động Gemini</span>
           </div>
           <div class="seg-group">
             <button type="button" class="seg-btn active" id="modeAutoBtn">Tự động Gemini</button>
             <button type="button" class="seg-btn" id="modeManualBtn">Chỉnh tay</button>
           </div>
-          <div class="seg-group cols-3">
-            <button type="button" class="seg-btn active" id="maskSparkleBtn" title="Khớp chuẩn ngôi sao 4 cánh Gemini, không nhiễu nền">Sao 4 cánh</button>
-            <button type="button" class="seg-btn" id="maskAdaptiveBtn" title="Video đo trung vị đa khung tự tách mọi hình logo/chữ Veo">Tự học nét</button>
-            <button type="button" class="seg-btn" id="maskBoxBtn" title="Toàn bộ khung chữ nhật (dùng cho Inpaint/logo đặc)">Khung kín</button>
+          <div class="seg-group">
+            <button type="button" class="seg-btn active" id="maskSmartBtn" title="Gom sát nét logo trắng kèm quầng sáng xung quanh, không xóa thừa nền">Tách nét + quầng</button>
+            <button type="button" class="seg-btn" id="maskBoxBtn" title="Xóa sạch toàn bộ vùng trong khung chữ nhật">Toàn bộ khung</button>
           </div>
           <div class="mini-actions">
             <button type="button" class="btn btn-sm" id="btnRedetect" disabled>Quét lại góc phải</button>
             <button type="button" class="btn btn-sm" id="btnResetBox" disabled>Khung mặc định</button>
           </div>
-          <div id="calibNote" class="calib-note"></div>
         </div>
 
-        <!-- Reverse Alpha Fine-Tuning -->
-        <div class="ctrl-section" id="alphaControlsSection">
-          <div class="ctrl-section-title">
-            <span>Khử trong suốt &amp; Viền</span>
-            <button type="button" class="inline-link-btn" id="btnAutoAlpha" disabled>Tự đo lại</button>
-          </div>
-          <div class="slider-grid">
-            <div class="slider-row full">
-              <div class="slider-head">
-                <span>Độ đậm logo (Opacity)</span>
-                <span class="slider-val" id="valOpacity">Tự đo</span>
-              </div>
-              <input type="range" id="inputOpacity" min="5" max="92" step="1" value="38" />
-            </div>
-            <div class="slider-row full" id="rowShapeP">
-              <div class="slider-head">
-                <span>Độ cong cánh sao</span>
-                <span class="slider-val" id="valShapeP">0.60</span>
-              </div>
-              <input type="range" id="inputShapeP" min="40" max="92" step="1" value="60" />
-            </div>
-            <div class="slider-row">
-              <div class="slider-head"><span>Cấp trắng logo</span><span class="slider-val" id="valWhite">255</span></div>
-              <input type="range" id="inputWhite" min="200" max="255" step="1" value="255" />
-            </div>
-            <div class="slider-row">
-              <div class="slider-head"><span>Khử viền nén</span><span class="slider-val" id="valEdgeClean">1</span></div>
-              <input type="range" id="inputEdgeClean" min="0" max="3" step="1" value="1" />
-            </div>
-            <div class="slider-row full">
-              <div class="slider-head"><span>Độ mềm mép (Anti-alias)</span><span class="slider-val" id="valAlphaSoft">0.9 px</span></div>
-              <input type="range" id="inputAlphaSoft" min="0" max="30" step="1" value="9" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Inpaint / Box Mask Tuning -->
-        <div class="ctrl-section" id="inpaintControlsSection" style="display:none;">
-          <div class="ctrl-section-title"><span>Tinh chỉnh Inpaint/Mask</span></div>
-          <div class="slider-grid">
-            <div class="slider-row full">
-              <div class="slider-head"><span>Độ nới/Giãn mask</span><span class="slider-val" id="valExpand">2 px</span></div>
-              <input type="range" id="inputExpand" min="0" max="24" value="2" />
-            </div>
-            <div class="slider-row full">
-              <div class="slider-head"><span>Độ feather mép mask</span><span class="slider-val" id="valFeather">3 px</span></div>
-              <input type="range" id="inputFeather" min="0" max="20" value="3" />
-            </div>
-            <div class="slider-row full">
-              <div class="slider-head"><span>Bán kính Inpaint</span><span class="slider-val" id="valRadius">5 px</span></div>
-              <input type="range" id="inputRadius" min="2" max="20" value="5" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Box Coordinates -->
+        <!-- Fill Algorithm -->
         <div class="ctrl-section">
-          <div class="ctrl-section-title"><span>Tọa độ khung logo</span></div>
+          <div class="ctrl-section-title"><span>Chế độ xóa &amp; Tái tạo nền</span></div>
+          <div class="seg-group cols-2x2">
+            <button type="button" class="seg-btn active" id="fillDealpha" data-fill="dealpha">Khử trong suốt</button>
+            <button type="button" class="seg-btn" id="fillInpaint" data-fill="inpaint">Inpaint</button>
+            <button type="button" class="seg-btn" id="fillMirror" data-fill="mirror">Clone Mirror</button>
+            <button type="button" class="seg-btn" id="fillBlur" data-fill="blur">Blur nhẹ</button>
+          </div>
+          <div id="fillModeHint" style="font-size:11.5px;color:var(--text-muted);">
+            Khử trực tiếp lớp mờ trắng của logo Gemini: không bóng mờ, vật thể bay ngang video vẫn nguyên vẹn.
+          </div>
+        </div>
+
+        <!-- Box Geometry & Fine Tuning -->
+        <div class="ctrl-section">
+          <div class="ctrl-section-title">
+            <span>Khung &amp; Tinh chỉnh chống bóng mờ</span>
+          </div>
           <div class="slider-grid">
             <div class="slider-row">
               <div class="slider-head"><span>X (px)</span><span class="slider-val" id="valX">0</span></div>
@@ -1350,6 +1256,22 @@
             <div class="slider-row">
               <div class="slider-head"><span>Cao (px)</span><span class="slider-val" id="valH">70</span></div>
               <input type="range" id="inputH" min="16" max="600" value="70" disabled />
+            </div>
+            <div class="slider-row full">
+              <div class="slider-head"><span>Độ nới vùng/Giãn mask</span><span class="slider-val" id="valExpand">5 px</span></div>
+              <input type="range" id="inputExpand" min="0" max="26" value="5" />
+            </div>
+            <div class="slider-row full">
+              <div class="slider-head"><span>Độ feather mép mask</span><span class="slider-val" id="valFeather">4 px</span></div>
+              <input type="range" id="inputFeather" min="0" max="20" value="4" />
+            </div>
+            <div class="slider-row full">
+              <div class="slider-head"><span>Bán kính Inpaint</span><span class="slider-val" id="valRadius">6 px</span></div>
+              <input type="range" id="inputRadius" min="2" max="22" value="6" />
+            </div>
+            <div class="slider-row full">
+              <div class="slider-head"><span>Độ mạnh khử mờ logo</span><span class="slider-val" id="valStrength">110%</span></div>
+              <input type="range" id="inputStrength" min="70" max="150" value="110" />
             </div>
           </div>
         </div>
@@ -1391,10 +1313,8 @@
             <button type="button" class="zoom-btn active" id="btnZoomFit" data-zoom="fit">Fit</button>
             <button type="button" class="zoom-btn" id="btnZoom50" data-zoom="0.5">50%</button>
             <button type="button" class="zoom-btn" id="btnZoom100" data-zoom="1">100%</button>
-            <button type="button" class="zoom-btn" id="btnZoom200" data-zoom="2">200%</button>
-            <button type="button" class="zoom-btn" id="btnZoomCorner" data-zoom="corner" title="Phóng 350% tập trung vào góc dưới phải">Góc logo</button>
           </div>
-          <button type="button" class="btn btn-sm" id="btnToggleBox" disabled title="Ẩn/Hiện khung nét đứt">Ẩn/Hiện khung</button>
+          <button type="button" class="btn btn-sm" id="btnShowMask" disabled title="Bật vùng phủ đỏ để kiểm tra mask đã bọc kín hết viền logo chưa">Hiện mask</button>
           <button type="button" class="btn btn-sm" id="btnCompareToggle" disabled>Trước/Sau</button>
           <button type="button" class="btn btn-sm" id="btnHoldOriginal" disabled>Giữ xem gốc</button>
         </div>
@@ -1404,12 +1324,12 @@
         <div id="stageEmpty" class="stage-empty">
           <svg width="42" height="42" viewBox="0 0 64 64" aria-hidden="true">
             <rect width="64" height="64" rx="14" fill="#0E2E24" />
-            <path d="M32 15L36 28L49 32L36 36L32 49L28 36L15 32L28 28Z" fill="none" stroke="#C6A15B" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M32 15L36.3 28L49 32L36.3 36L32 49L28 36L15 32L28 28Z" fill="none" stroke="#C6A15B" stroke-width="2.5" stroke-linejoin="round" />
             <line x1="18" y1="46" x2="46" y2="18" stroke="#F5F5F3" stroke-width="2.5" stroke-linecap="round" />
           </svg>
           <div class="stage-empty-title">Tải ảnh hoặc video Gemini để bắt đầu</div>
-          <div class="stage-empty-sub">Reverse Alpha khôi phục pixel thật dưới lớp logo trắng bán trong suốt — không lem mờ, không hỏng vật thể bay ngang qua khung.</div>
-          <button type="button" class="btn btn-primary" id="btnEmptyPick">Chọn Ảnh/Video</button>
+          <div class="stage-empty-sub">Khử lớp mờ bán trong suốt kết hợp Inpaint đa hướng chống lem và giữ nguyên vật thể chuyển động qua góc logo.</div>
+          <label for="fileInput" class="btn btn-primary" id="btnEmptyPick" role="button" tabindex="0">Chọn Ảnh/Video</label>
         </div>
 
         <div id="stageMediaWrap" class="stage-media-wrap">
@@ -1440,10 +1360,9 @@
 
       <div class="stage-footer">
         <div id="videoBar" class="video-bar">
-          <span id="videoInfoText">Video gốc — bấm Xem thử xóa logo để đo đa khung và kiểm tra trước khi xuất.</span>
+          <span id="videoInfoText">Video gốc — đặt khung vàng bọc kín logo (bấm Xem thử xóa logo để kiểm tra tại bất kỳ giây nào).</span>
           <div class="video-bar-controls">
-            <button type="button" class="btn btn-sm" id="btnVideoRecalib">Đo đa khung</button>
-            <button type="button" class="btn btn-sm btn-primary" id="btnVideoTestFrame">Xem thử xóa logo</button>
+            <button type="button" class="btn btn-sm" id="btnVideoTestFrame">Xem thử xóa logo</button>
             <button type="button" class="btn btn-sm" id="btnToggleVideoResult" style="display:none;">Xem gốc/Đã xóa</button>
           </div>
         </div>
@@ -1507,8 +1426,8 @@
             <div style="font-size:12px;color:var(--text-muted);">by LEHA</div>
           </div>
         </div>
-        <p>Công cụ xóa logo góc dưới phải trên ảnh và video Gemini trực tiếp trong trình duyệt. Hỗ trợ đảo ngược lớp phủ trong suốt (Reverse Alpha Unblending) kèm hiệu chuẩn trung vị đa khung cho video để giữ nguyên chi tiết vật thể bay ngang khung, đồng thời tích hợp OpenCV.js Inpaint, Patch JS và Clone Mirror động cho logo đặc.</p>
-        <p>Mẹo: Nếu còn hơi mờ trắng, kéo nhẹ thanh Độ đậm logo lên. Nếu hơi sẫm tối, kéo giảm xuống. Bấm Góc logo để phóng to 350% kiểm tra từng pixel.</p>
+        <p>Công cụ xóa logo góc dưới phải trên ảnh và video Gemini trực tiếp trong trình duyệt. Sử dụng kỹ thuật phân tích đa khung hình kết hợp Khử trong suốt (Reverse Alpha) + Pyramidal Push-Pull Inpainting và OpenCV.js Telea giúp loại bỏ quầng logo mờ và giữ nguyên vật thể chuyển động đi ngang qua khung.</p>
+        <p>Toàn bộ xử lý diễn ra hoàn toàn cục bộ trên thiết bị của bạn, không tải tệp lên máy chủ và không chèn bất kỳ watermark nào vào tệp xuất.</p>
         <div class="about-meta">
           Copyright &copy; 2026 Le Ha<br />
           Giấy phép: Apache License 2.0
@@ -1525,12 +1444,11 @@
         <button type="button" class="modal-close" id="btnCloseConfig" aria-label="Đóng">&times;</button>
       </div>
       <div class="modal-body">
-        <p>Các thiết lập được tự động lưu vào trình duyệt. Bạn có thể xuất tệp JSON để sao lưu hoặc nhập lại trên máy khác.</p>
+        <p>Các thông số xử lý được tự động lưu trên trình duyệt. Bạn có thể xuất tệp JSON để sao lưu hoặc nhập lại bất kỳ lúc nào.</p>
         <div class="action-row">
           <button type="button" class="btn btn-primary" id="btnExportConfig">Xuất cấu hình JSON</button>
-          <button type="button" class="btn" id="btnImportConfig">Nhập cấu hình JSON</button>
+          <label for="configFileInput" class="btn" id="btnImportConfig" role="button" tabindex="0">Nhập cấu hình JSON</label>
         </div>
-        <input id="configFileInput" type="file" accept="application/json,.json" hidden />
       </div>
     </div>
   </div>
@@ -1543,7 +1461,7 @@
       "use strict";
 
       /* =========================================================================
-       * Constants & Vietnamese UI Copy
+       * Constants & UI Labels
        * ========================================================================= */
       const STORAGE_KEY = "leha_cleanmark_settings_v3";
       const MAX_IMAGE_BYTES = 80 * 1024 * 1024;
@@ -1562,14 +1480,14 @@
         statusProcessing: "Đang xử lý",
         statusDone: "Xong",
         statusError: "Lỗi",
-        fillHintUnblend: "Đảo ngược lớp phủ trắng bán trong suốt của Gemini, giữ nguyên vật thể bay ngang khung.",
-        fillHintInpaint: "OpenCV Telea/Patch JS tái tạo chi tiết khi logo đặc hoặc không trong suốt.",
-        fillHintMirror: "Tự chọn mảng kế bên sạch nhất từng khung hình và lật/dịch sang kèm cân bằng sáng.",
-        fillHintBlur: "Nội suy mượt từ viền ngoài kèm nhiễu hạt tự nhiên, chỉ hợp nền trơn.",
-        cvIdleAlpha: "Reverse Alpha: Sẵn sàng",
+        fillHintDealpha: "Khử trực tiếp lớp mờ trắng của logo Gemini: sạch bóng mờ, vật thể bay ngang video vẫn nguyên vẹn.",
+        fillHintInpaint: "OpenCV Telea/Push-Pull đa hướng lấp kín hoàn toàn nét logo đặc, không tạo bóng nhân đôi khi có vật bay qua.",
+        fillHintMirror: "Lấy mảng nền kế bên lật/dịch sang kèm cân bằng ánh sáng, chuyên trị ảnh nền bóng bay/hoa văn.",
+        fillHintBlur: "Tái tạo mượt đa tầng Push-Pull, chỉ nên dùng khi góc logo là nền trơn một màu.",
+        cvIdle: "Inpaint: Sẵn sàng tải",
         cvLoading: "Đang tải OpenCV...",
         cvReady: "OpenCV: Sẵn sàng",
-        cvFallback: "Inpaint: Patch JS sắc nét",
+        cvFallback: "Inpaint: Push-Pull JS",
         errFormat: "Định dạng không hỗ trợ",
         errTooLarge: "Tệp quá lớn để xử lý trên trình duyệt",
         errLoadImage: "Không thể đọc tệp ảnh",
@@ -1581,7 +1499,6 @@
         toastBatchDone: "Hoàn tất xử lý hàng loạt",
         toastCancelled: "Đã hủy tiến trình",
         toastCleared: "Đã xóa danh sách",
-        toastCalibDone: "Đã hiệu chuẩn đa khung xong",
         toastConfigExported: "Đã xuất cấu hình JSON",
         toastConfigImported: "Đã khôi phục cấu hình",
         toastConfigInvalid: "Tệp cấu hình JSON không hợp lệ"
@@ -1591,29 +1508,23 @@
        * Application State
        * ========================================================================= */
       const defaultSettings = {
-        mode: "auto",          // "auto" | "manual"
-        maskShape: "sparkle",  // "sparkle" | "adaptive" | "box"
-        fillMode: "unblend",   // "unblend" | "inpaint" | "mirror" | "blur"
-        opacityAuto: true,
-        opacity: 0.38,         // 0.05..0.92
-        shapePAuto: true,
-        shapeP: 0.60,          // superellipse exponent 0.40..0.92
-        whiteLevel: 255,       // 200..255
-        edgeClean: 1,          // 0..3
-        alphaSoft: 0.9,        // 0..3.0 px
-        expand: 2,             // 0..24 px
-        feather: 3,            // 0..20 px
-        radius: 5,             // 2..20 px
-        exportFormat: "png",   // "png" | "jpg"
-        theme: "light"
+        mode: "auto",         // "auto" | "manual"
+        maskMode: "smart",    // "smart" | "box"
+        fillMode: "dealpha",  // "dealpha" | "inpaint" | "mirror" | "blur"
+        expand: 5,
+        feather: 4,
+        radius: 6,
+        strength: 110,
+        exportFormat: "png",  // "png" | "jpg"
+        theme: "light"        // "light" | "dark"
       };
 
       const state = {
         settings: loadSettings(),
         items: [],
         selectedId: null,
-        zoom: "fit",           // "fit" | 0.5 | 1 | 2 | "corner"
-        showBoxOverlay: true,
+        zoom: "fit",
+        showMaskOverlay: false,
         compareEnabled: false,
         compareSplit: 50,
         holdingOriginal: false,
@@ -1626,8 +1537,6 @@
         cvPromise: null,
         activeImageSourceCanvas: null,
         activeImageSourceId: null,
-        imageCalibCache: new Map(),
-        videoCalibCache: new Map(),
         previewDebounceTimer: null,
         idCounter: 1
       };
@@ -1647,43 +1556,19 @@
         fileInput: document.getElementById("fileInput"),
         btnEmptyPick: document.getElementById("btnEmptyPick"),
 
-        fillUnblend: document.getElementById("fillUnblend"),
+        detectBadge: document.getElementById("detectBadge"),
+        modeAutoBtn: document.getElementById("modeAutoBtn"),
+        modeManualBtn: document.getElementById("modeManualBtn"),
+        maskSmartBtn: document.getElementById("maskSmartBtn"),
+        maskBoxBtn: document.getElementById("maskBoxBtn"),
+        btnRedetect: document.getElementById("btnRedetect"),
+        btnResetBox: document.getElementById("btnResetBox"),
+
+        fillDealpha: document.getElementById("fillDealpha"),
         fillInpaint: document.getElementById("fillInpaint"),
         fillMirror: document.getElementById("fillMirror"),
         fillBlur: document.getElementById("fillBlur"),
         fillModeHint: document.getElementById("fillModeHint"),
-
-        detectBadge: document.getElementById("detectBadge"),
-        modeAutoBtn: document.getElementById("modeAutoBtn"),
-        modeManualBtn: document.getElementById("modeManualBtn"),
-        maskSparkleBtn: document.getElementById("maskSparkleBtn"),
-        maskAdaptiveBtn: document.getElementById("maskAdaptiveBtn"),
-        maskBoxBtn: document.getElementById("maskBoxBtn"),
-        btnRedetect: document.getElementById("btnRedetect"),
-        btnResetBox: document.getElementById("btnResetBox"),
-        calibNote: document.getElementById("calibNote"),
-
-        alphaControlsSection: document.getElementById("alphaControlsSection"),
-        inpaintControlsSection: document.getElementById("inpaintControlsSection"),
-        btnAutoAlpha: document.getElementById("btnAutoAlpha"),
-        inputOpacity: document.getElementById("inputOpacity"),
-        valOpacity: document.getElementById("valOpacity"),
-        rowShapeP: document.getElementById("rowShapeP"),
-        inputShapeP: document.getElementById("inputShapeP"),
-        valShapeP: document.getElementById("valShapeP"),
-        inputWhite: document.getElementById("inputWhite"),
-        valWhite: document.getElementById("valWhite"),
-        inputEdgeClean: document.getElementById("inputEdgeClean"),
-        valEdgeClean: document.getElementById("valEdgeClean"),
-        inputAlphaSoft: document.getElementById("inputAlphaSoft"),
-        valAlphaSoft: document.getElementById("valAlphaSoft"),
-
-        inputExpand: document.getElementById("inputExpand"),
-        valExpand: document.getElementById("valExpand"),
-        inputFeather: document.getElementById("inputFeather"),
-        valFeather: document.getElementById("valFeather"),
-        inputRadius: document.getElementById("inputRadius"),
-        valRadius: document.getElementById("valRadius"),
 
         inputX: document.getElementById("inputX"),
         valX: document.getElementById("valX"),
@@ -1693,6 +1578,14 @@
         valW: document.getElementById("valW"),
         inputH: document.getElementById("inputH"),
         valH: document.getElementById("valH"),
+        inputExpand: document.getElementById("inputExpand"),
+        valExpand: document.getElementById("valExpand"),
+        inputFeather: document.getElementById("inputFeather"),
+        valFeather: document.getElementById("valFeather"),
+        inputRadius: document.getElementById("inputRadius"),
+        valRadius: document.getElementById("valRadius"),
+        inputStrength: document.getElementById("inputStrength"),
+        valStrength: document.getElementById("valStrength"),
 
         exportFormatPng: document.getElementById("exportFormatPng"),
         exportFormatJpg: document.getElementById("exportFormatJpg"),
@@ -1709,9 +1602,7 @@
         btnZoomFit: document.getElementById("btnZoomFit"),
         btnZoom50: document.getElementById("btnZoom50"),
         btnZoom100: document.getElementById("btnZoom100"),
-        btnZoom200: document.getElementById("btnZoom200"),
-        btnZoomCorner: document.getElementById("btnZoomCorner"),
-        btnToggleBox: document.getElementById("btnToggleBox"),
+        btnShowMask: document.getElementById("btnShowMask"),
         btnCompareToggle: document.getElementById("btnCompareToggle"),
         btnHoldOriginal: document.getElementById("btnHoldOriginal"),
 
@@ -1724,12 +1615,12 @@
         labelBefore: document.getElementById("labelBefore"),
         labelAfter: document.getElementById("labelAfter"),
         compareDivider: document.getElementById("compareDivider"),
+        compareHandle: document.getElementById("compareHandle"),
         logoBoxOverlay: document.getElementById("logoBoxOverlay"),
         logoBoxTag: document.getElementById("logoBoxTag"),
 
         videoBar: document.getElementById("videoBar"),
         videoInfoText: document.getElementById("videoInfoText"),
-        btnVideoRecalib: document.getElementById("btnVideoRecalib"),
         btnVideoTestFrame: document.getElementById("btnVideoTestFrame"),
         btnToggleVideoResult: document.getElementById("btnToggleVideoResult"),
 
@@ -1757,29 +1648,23 @@
       };
 
       /* =========================================================================
-       * Helpers & Persistence
+       * Settings Persistence & Helpers
        * ========================================================================= */
       function loadSettings() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return { ...defaultSettings };
-          const p = JSON.parse(raw);
+          const parsed = JSON.parse(raw);
           return {
-            mode: p.mode === "manual" ? "manual" : "auto",
-            maskShape: ["sparkle", "adaptive", "box"].includes(p.maskShape) ? p.maskShape : "sparkle",
-            fillMode: ["unblend", "inpaint", "mirror", "blur"].includes(p.fillMode) ? p.fillMode : "unblend",
-            opacityAuto: p.opacityAuto !== false,
-            opacity: clamp(Number(p.opacity) || 0.38, 0.05, 0.92),
-            shapePAuto: p.shapePAuto !== false,
-            shapeP: clamp(Number(p.shapeP) || 0.60, 0.40, 0.92),
-            whiteLevel: clampInt(p.whiteLevel, 200, 255, 255),
-            edgeClean: clampInt(p.edgeClean, 0, 3, 1),
-            alphaSoft: clamp(Number.isFinite(Number(p.alphaSoft)) ? Number(p.alphaSoft) : 0.9, 0, 3.0),
-            expand: clampInt(p.expand, 0, 24, 2),
-            feather: clampInt(p.feather, 0, 20, 3),
-            radius: clampInt(p.radius, 2, 20, 5),
-            exportFormat: p.exportFormat === "jpg" ? "jpg" : "png",
-            theme: p.theme === "dark" ? "dark" : "light"
+            mode: parsed.mode === "manual" ? "manual" : "auto",
+            maskMode: parsed.maskMode === "box" ? "box" : "smart",
+            fillMode: ["dealpha", "inpaint", "mirror", "blur"].includes(parsed.fillMode) ? parsed.fillMode : "dealpha",
+            expand: clampInt(parsed.expand, 0, 26, defaultSettings.expand),
+            feather: clampInt(parsed.feather, 0, 20, defaultSettings.feather),
+            radius: clampInt(parsed.radius, 2, 22, defaultSettings.radius),
+            strength: clampInt(parsed.strength, 70, 150, defaultSettings.strength),
+            exportFormat: parsed.exportFormat === "jpg" ? "jpg" : "png",
+            theme: parsed.theme === "dark" ? "dark" : "light"
           };
         } catch {
           return { ...defaultSettings };
@@ -1800,14 +1685,6 @@
         const num = Number(val);
         if (!Number.isFinite(num)) return fallback;
         return Math.max(min, Math.min(max, Math.round(num)));
-      }
-
-      function medianOf(arr) {
-        const n = arr.length;
-        if (n === 0) return 0;
-        const copy = arr.slice().sort((a, b) => a - b);
-        const mid = n >> 1;
-        return (n & 1) ? copy[mid] : 0.5 * (copy[mid - 1] + copy[mid]);
       }
 
       function formatBytes(bytes) {
@@ -1848,31 +1725,23 @@
         canvas.height = 0;
       }
 
-      function getCalibCacheKey(item) {
-        if (!item || !item.box) return "";
-        const b = item.box;
-        return `${item.id}|${b.x},${b.y},${b.w},${b.h}|${state.settings.whiteLevel}`;
-      }
-
       /* =========================================================================
-       * Lazy OpenCV.js Loader (only triggered when Inpaint mode is selected)
+       * Lazy OpenCV.js Loader
        * ========================================================================= */
-      function setEngineIndicator(modeText, cls) {
-        dom.cvStatusDot.className = "status-dot" + (cls ? " " + cls : "");
-        dom.cvStatusText.textContent = modeText;
-      }
-
-      function updateEngineIndicator() {
-        if (state.settings.fillMode === "unblend") {
-          setEngineIndicator(UI_TEXT.cvIdleAlpha, "ready");
-        } else if (state.cvStatus === "ready") {
-          setEngineIndicator(UI_TEXT.cvReady, "ready");
-        } else if (state.cvStatus === "loading") {
-          setEngineIndicator(UI_TEXT.cvLoading, "loading");
-        } else if (state.cvStatus === "fallback") {
-          setEngineIndicator(UI_TEXT.cvFallback, "fallback");
+      function setCvIndicator(status) {
+        state.cvStatus = status;
+        dom.cvStatusDot.className = "status-dot";
+        if (status === "loading") {
+          dom.cvStatusDot.classList.add("loading");
+          dom.cvStatusText.textContent = UI_TEXT.cvLoading;
+        } else if (status === "ready") {
+          dom.cvStatusDot.classList.add("ready");
+          dom.cvStatusText.textContent = UI_TEXT.cvReady;
+        } else if (status === "fallback") {
+          dom.cvStatusDot.classList.add("fallback");
+          dom.cvStatusText.textContent = UI_TEXT.cvFallback;
         } else {
-          setEngineIndicator("Inpaint: Sẵn sàng tải", "");
+          dom.cvStatusText.textContent = UI_TEXT.cvIdle;
         }
       }
 
@@ -1884,7 +1753,11 @@
           let settled = false;
 
           const timer = setTimeout(() => {
-            if (!settled) { settled = true; script.remove(); reject(new Error("timeout")); }
+            if (!settled) {
+              settled = true;
+              script.remove();
+              reject(new Error("OpenCV load timeout"));
+            }
           }, timeoutMs);
 
           const finishReady = () => {
@@ -1900,8 +1773,15 @@
             } else if (window.cv && typeof window.cv.onRuntimeInitialized !== "undefined") {
               window.cv.onRuntimeInitialized = finishReady;
             } else if (window.cv instanceof Promise) {
-              window.cv.then((resolved) => { window.cv = resolved; finishReady(); }).catch(() => {
-                if (!settled) { settled = true; clearTimeout(timer); reject(new Error("cv init error")); }
+              window.cv.then((resolvedCv) => {
+                window.cv = resolvedCv;
+                finishReady();
+              }).catch(() => {
+                if (!settled) {
+                  settled = true;
+                  clearTimeout(timer);
+                  reject(new Error("OpenCV runtime rejected"));
+                }
               });
             } else {
               let attempts = 0;
@@ -1912,14 +1792,25 @@
                   finishReady();
                 } else if (attempts > 60) {
                   clearInterval(poll);
-                  if (!settled) { settled = true; clearTimeout(timer); reject(new Error("cv unavailable")); }
+                  if (!settled) {
+                    settled = true;
+                    clearTimeout(timer);
+                    reject(new Error("OpenCV inpaint API unavailable"));
+                  }
                 }
               }, 100);
             }
           };
+
           script.onerror = () => {
-            if (!settled) { settled = true; clearTimeout(timer); script.remove(); reject(new Error("script err")); }
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              script.remove();
+              reject(new Error("OpenCV script error"));
+            }
           };
+
           document.head.appendChild(script);
         });
       }
@@ -1928,24 +1819,23 @@
         if (state.cvStatus === "ready" && window.cv && typeof window.cv.inpaint === "function") {
           return Promise.resolve(true);
         }
-        if (state.cvStatus === "fallback") return Promise.resolve(false);
+        if (state.cvStatus === "fallback") {
+          return Promise.resolve(false);
+        }
         if (state.cvPromise) return state.cvPromise;
 
-        state.cvStatus = "loading";
-        updateEngineIndicator();
+        setCvIndicator("loading");
         state.cvPromise = (async () => {
-          for (const url of OPENCV_CDNS) {
+          for (const cdnUrl of OPENCV_CDNS) {
             try {
-              await loadScriptWithTimeout(url, 14000);
+              await loadScriptWithTimeout(cdnUrl, 14000);
               if (window.cv && typeof window.cv.inpaint === "function") {
-                state.cvStatus = "ready";
-                updateEngineIndicator();
+                setCvIndicator("ready");
                 return true;
               }
             } catch {}
           }
-          state.cvStatus = "fallback";
-          updateEngineIndicator();
+          setCvIndicator("fallback");
           return false;
         })();
         return state.cvPromise;
@@ -1956,8 +1846,8 @@
        * ========================================================================= */
       function getDefaultGeminiBox(width, height) {
         const minDim = Math.min(width, height);
-        const boxSize = clampInt(Math.round(minDim * 0.088), 38, Math.round(minDim * 0.16), 64);
-        const margin = clampInt(Math.round(minDim * 0.015), 6, Math.round(minDim * 0.055), 14);
+        const boxSize = clampInt(Math.round(minDim * 0.095), 36, Math.round(minDim * 0.17), 64);
+        const margin = clampInt(Math.round(minDim * 0.014), 6, Math.round(minDim * 0.055), 14);
         const w = Math.min(boxSize, width);
         const h = Math.min(boxSize, height);
         const x = clamp(width - w - margin, 0, Math.max(0, width - w));
@@ -1966,58 +1856,104 @@
       }
 
       function boxBlurFloat(src, w, h, radius) {
-        const r = Math.max(1, Math.round(radius));
         const tmp = new Float32Array(w * h);
         const dst = new Float32Array(w * h);
+        const r = Math.max(1, radius);
+
         for (let y = 0; y < h; y++) {
           const row = y * w;
-          let sum = 0, cnt = 0;
-          for (let x = 0; x <= Math.min(r, w - 1); x++) { sum += src[row + x]; cnt++; }
+          let sum = 0, count = 0;
+          for (let x = 0; x <= Math.min(r, w - 1); x++) { sum += src[row + x]; count++; }
           for (let x = 0; x < w; x++) {
-            tmp[row + x] = sum / cnt;
-            const ax = x + r + 1, rx = x - r;
-            if (ax < w) { sum += src[row + ax]; cnt++; }
-            if (rx >= 0) { sum -= src[row + rx]; cnt--; }
+            tmp[row + x] = sum / count;
+            const addX = x + r + 1, remX = x - r;
+            if (addX < w) { sum += src[row + addX]; count++; }
+            if (remX >= 0) { sum -= src[row + remX]; count--; }
           }
         }
+
         for (let x = 0; x < w; x++) {
-          let sum = 0, cnt = 0;
-          for (let y = 0; y <= Math.min(r, h - 1); y++) { sum += tmp[y * w + x]; cnt++; }
+          let sum = 0, count = 0;
+          for (let y = 0; y <= Math.min(r, h - 1); y++) { sum += tmp[y * w + x]; count++; }
           for (let y = 0; y < h; y++) {
-            dst[y * w + x] = sum / cnt;
-            const ay = y + r + 1, ry = y - r;
-            if (ay < h) { sum += tmp[ay * w + x]; cnt++; }
-            if (ry >= 0) { sum -= tmp[ry * w + x]; cnt--; }
+            dst[y * w + x] = sum / count;
+            const addY = y + r + 1, remY = y - r;
+            if (addY < h) { sum += tmp[addY * w + x]; count++; }
+            if (remY >= 0) { sum -= tmp[remY * w + x]; count--; }
           }
         }
         return dst;
       }
 
-      function detectGeminiLogoFromLuminance(lum, sat, aw, ah, roiX, roiY, W, H, scale) {
+      function detectGeminiLogo(sourceCanvas) {
+        const W = sourceCanvas.width;
+        const H = sourceCanvas.height;
+        if (W < 64 || H < 64) return getDefaultGeminiBox(W, H);
+
         const minDim = Math.min(W, H);
+        const roiW = Math.min(W, Math.max(Math.round(W * 0.18), Math.round(minDim * 0.18)));
+        const roiH = Math.min(H, Math.max(Math.round(H * 0.18), Math.round(minDim * 0.18)));
+        const roiX = W - roiW;
+        const roiY = H - roiH;
+
+        const maxSide = 200;
+        const scale = Math.min(1, maxSide / Math.max(roiW, roiH));
+        const aw = Math.max(24, Math.round(roiW * scale));
+        const ah = Math.max(24, Math.round(roiH * scale));
+
+        const work = document.createElement("canvas");
+        work.width = aw;
+        work.height = ah;
+        const wctx = work.getContext("2d", { willReadFrequently: true });
+        wctx.drawImage(sourceCanvas, roiX, roiY, roiW, roiH, 0, 0, aw, ah);
+        const imgData = wctx.getImageData(0, 0, aw, ah).data;
+        releaseCanvas(work);
+
         const total = aw * ah;
+        const lum = new Float32Array(total);
+        const sat = new Float32Array(total);
+
+        for (let i = 0; i < total; i++) {
+          const p = i * 4;
+          const r = imgData[p], g = imgData[p + 1], b = imgData[p + 2];
+          lum[i] = 0.299 * r + 0.587 * g + 0.114 * b;
+          sat[i] = Math.max(r, g, b) - Math.min(r, g, b);
+        }
+
         const bgRadius = Math.max(7, Math.round(Math.min(aw, ah) * 0.18));
         const bgLum = boxBlurFloat(lum, aw, ah, bgRadius);
         const score = new Float32Array(total);
 
         let sumScore = 0, sumSq = 0, validCount = 0;
+
         for (let y = 1; y < ah - 1; y++) {
           const distBottomNorm = ((ah - 1 - y) / scale) / minDim;
           for (let x = 1; x < aw - 1; x++) {
             const distRightNorm = ((aw - 1 - x) / scale) / minDim;
             const idx = y * aw + x;
-            if (distRightNorm > 0.165 || distBottomNorm > 0.165) { score[idx] = 0; continue; }
+            if (distRightNorm > 0.165 || distBottomNorm > 0.165) {
+              score[idx] = 0;
+              continue;
+            }
 
             const dL = lum[idx] - bgLum[idx];
-            const gx = -lum[idx - aw - 1] + lum[idx - aw + 1] - 2 * lum[idx - 1] + 2 * lum[idx + 1] - lum[idx + aw - 1] + lum[idx + aw + 1];
-            const gy = -lum[idx - aw - 1] - 2 * lum[idx - aw] - lum[idx - aw + 1] + lum[idx + aw - 1] + 2 * lum[idx + aw] + lum[idx + aw + 1];
+            const gx =
+              -lum[idx - aw - 1] + lum[idx - aw + 1] -
+              2 * lum[idx - 1] + 2 * lum[idx + 1] -
+              lum[idx + aw - 1] + lum[idx + aw + 1];
+            const gy =
+              -lum[idx - aw - 1] - 2 * lum[idx - aw] - lum[idx - aw + 1] +
+              lum[idx + aw - 1] + 2 * lum[idx + aw] + lum[idx + aw + 1];
             const grad = Math.hypot(gx, gy) * 0.25;
-            const whiteness = sat ? Math.max(0, 1 - sat[idx] / 140) : 0.85;
-            const brightFactor = lum[idx] > 105 ? 1.0 : Math.max(0.25, lum[idx] / 105);
+
+            const whiteness = Math.max(0, 1 - sat[idx] / 140);
+            const brightFactor = lum[idx] > 100 ? 1.0 : Math.max(0.25, lum[idx] / 100);
             const cornerPrior =
               Math.exp(-Math.pow((distRightNorm - 0.05) / 0.068, 2)) *
               Math.exp(-Math.pow((distBottomNorm - 0.05) / 0.068, 2));
-            const val = (Math.max(0, dL) * (0.4 + 0.6 * whiteness) * brightFactor + grad * 0.14 * (0.35 + 0.65 * whiteness)) * (0.45 + 0.55 * cornerPrior);
+
+            const posContrast = Math.max(0, dL);
+            const val = (posContrast * (0.42 + 0.58 * whiteness) * brightFactor + grad * 0.13 * (0.35 + 0.65 * whiteness)) * (0.45 + 0.55 * cornerPrior);
             score[idx] = val;
             sumScore += val;
             sumSq += val * val;
@@ -2026,18 +1962,26 @@
         }
 
         if (validCount < 16) return getDefaultGeminiBox(W, H);
+
         const mean = sumScore / validCount;
         const std = Math.sqrt(Math.max(0, sumSq / validCount - mean * mean));
         const threshold = Math.max(6.0, mean + 1.65 * std);
 
         const bin = new Uint8Array(total);
-        for (let i = 0; i < total; i++) if (score[i] >= threshold) bin[i] = 1;
+        for (let i = 0; i < total; i++) {
+          if (score[i] >= threshold) bin[i] = 1;
+        }
 
         const dilated = new Uint8Array(total);
         for (let y = 1; y < ah - 1; y++) {
           const row = y * aw;
           for (let x = 1; x < aw - 1; x++) {
-            if (bin[row + x] || bin[row + x - 1] || bin[row + x + 1] || bin[row - aw + x] || bin[row + aw + x]) {
+            if (
+              bin[row + x] || bin[row + x - 1] || bin[row + x + 1] ||
+              bin[row - aw + x] || bin[row + aw + x] ||
+              bin[row - aw + x - 1] || bin[row - aw + x + 1] ||
+              bin[row + aw + x - 1] || bin[row + aw + x + 1]
+            ) {
               dilated[row + x] = 1;
             }
           }
@@ -2055,11 +1999,14 @@
             let head = 0, tail = 0;
             queue[tail++] = startIdx;
             visited[startIdx] = 1;
-            let minX = x, maxX = x, minY = y, maxY = y, count = 0, scoreSum = 0;
+
+            let minX = x, maxX = x, minY = y, maxY = y;
+            let count = 0, scoreSum = 0;
 
             while (head < tail) {
               const cur = queue[head++];
-              const cx = cur % aw, cy = (cur - cx) / aw;
+              const cx = cur % aw;
+              const cy = (cur - cx) / aw;
               count++;
               scoreSum += score[cur];
               if (cx < minX) minX = cx;
@@ -2074,41 +2021,60 @@
                   const nx = cx + dx;
                   if (nx < 1 || nx >= aw - 1) continue;
                   const nIdx = ny * aw + nx;
-                  if (dilated[nIdx] && !visited[nIdx]) { visited[nIdx] = 1; queue[tail++] = nIdx; }
+                  if (dilated[nIdx] && !visited[nIdx]) {
+                    visited[nIdx] = 1;
+                    queue[tail++] = nIdx;
+                  }
                 }
               }
             }
 
             const origW = (maxX - minX + 1) / scale;
             const origH = (maxY - minY + 1) / scale;
-            if (Math.max(origW, origH) < minDim * 0.018 || Math.max(origW, origH) > minDim * 0.14) continue;
-            if (Math.min(origW, origH) < minDim * 0.012) continue;
-            const aspect = origW / origH;
-            if (aspect < 0.48 || aspect > 2.15) continue;
+            const origMinSide = Math.min(origW, origH);
+            const origMaxSide = Math.max(origW, origH);
 
-            const centerX = (minX + maxX) * 0.5, centerY = (minY + maxY) * 0.5;
+            if (origMaxSide < minDim * 0.018 || origMaxSide > minDim * 0.145) continue;
+            if (origMinSide < minDim * 0.012) continue;
+
+            const aspect = origW / origH;
+            if (aspect < 0.45 || aspect > 2.4) continue;
+
+            const centerX = (minX + maxX) * 0.5;
+            const centerY = (minY + maxY) * 0.5;
             const dRight = ((aw - centerX) / scale) / minDim;
             const dBottom = ((ah - centerY) / scale) / minDim;
+
             const squareBonus = 1 - Math.min(0.6, Math.abs(1 - aspect));
-            const anchorBonus = Math.exp(-Math.pow((dRight - 0.05) / 0.052, 2)) * Math.exp(-Math.pow((dBottom - 0.05) / 0.052, 2));
-            candidates.push({ minX, maxX, minY, maxY, rank: (scoreSum / Math.sqrt(count)) * squareBonus * (0.4 + 0.6 * anchorBonus) });
+            const anchorBonus =
+              Math.exp(-Math.pow((dRight - 0.05) / 0.052, 2)) *
+              Math.exp(-Math.pow((dBottom - 0.05) / 0.052, 2));
+            const rank = (scoreSum / Math.sqrt(count)) * squareBonus * (0.4 + 0.6 * anchorBonus);
+
+            candidates.push({ minX, maxX, minY, maxY, rank });
           }
         }
 
         if (candidates.length === 0) return getDefaultGeminiBox(W, H);
+
         candidates.sort((a, b) => b.rank - a.rank);
         const best = candidates[0];
+
         const mergeTol = Math.max(3, Math.round(minDim * 0.018 * scale));
         let uMinX = best.minX, uMaxX = best.maxX, uMinY = best.minY, uMaxY = best.maxY;
 
         for (let i = 1; i < candidates.length; i++) {
           const c = candidates[i];
-          if (c.minX <= uMaxX + mergeTol && c.maxX >= uMinX - mergeTol && c.minY <= uMaxY + mergeTol && c.maxY >= uMinY - mergeTol) {
-            const nw = (Math.max(uMaxX, c.maxX) - Math.min(uMinX, c.minX) + 1) / scale;
-            const nh = (Math.max(uMaxY, c.maxY) - Math.min(uMinY, c.minY) + 1) / scale;
-            if (Math.max(nw, nh) <= minDim * 0.14) {
-              uMinX = Math.min(uMinX, c.minX); uMaxX = Math.max(uMaxX, c.maxX);
-              uMinY = Math.min(uMinY, c.minY); uMaxY = Math.max(uMaxY, c.maxY);
+          const closeX = c.minX <= uMaxX + mergeTol && c.maxX >= uMinX - mergeTol;
+          const closeY = c.minY <= uMaxY + mergeTol && c.maxY >= uMinY - mergeTol;
+          if (closeX && closeY) {
+            const nextW = (Math.max(uMaxX, c.maxX) - Math.min(uMinX, c.minX) + 1) / scale;
+            const nextH = (Math.max(uMaxY, c.maxY) - Math.min(uMinY, c.minY) + 1) / scale;
+            if (Math.max(nextW, nextH) <= minDim * 0.15) {
+              uMinX = Math.min(uMinX, c.minX);
+              uMaxX = Math.max(uMaxX, c.maxX);
+              uMinY = Math.min(uMinY, c.minY);
+              uMaxY = Math.max(uMaxY, c.maxY);
             }
           }
         }
@@ -2119,787 +2085,35 @@
         let bh = Math.ceil((uMaxY - uMinY + 1) / scale);
 
         const maxSidePx = Math.max(bw, bh);
-        if (bw < maxSidePx * 0.85) { const d = Math.round(maxSidePx * 0.9 - bw); bx -= Math.floor(d / 2); bw += d; }
-        if (bh < maxSidePx * 0.85) { const d = Math.round(maxSidePx * 0.9 - bh); by -= Math.floor(d / 2); bh += d; }
+        if (bw < maxSidePx * 0.85) {
+          const diff = Math.round(maxSidePx * 0.9 - bw);
+          bx -= Math.floor(diff / 2);
+          bw += diff;
+        }
+        if (bh < maxSidePx * 0.85) {
+          const diff = Math.round(maxSidePx * 0.9 - bh);
+          by -= Math.floor(diff / 2);
+          bh += diff;
+        }
 
-        // Keep clean ~24% outer background ring so Reverse Alpha always has uncontaminated border pixels
-        const padPx = Math.max(8, Math.round(Math.max(bw, bh) * 0.24 + minDim * 0.005));
-        bx = clamp(bx - padPx, 0, W - 20);
-        by = clamp(by - padPx, 0, H - 20);
-        bw = clamp(bw + padPx * 2, 24, W - bx);
-        bh = clamp(bh + padPx * 2, 24, H - by);
+        const padPx = Math.max(8, Math.round(Math.max(bw, bh) * 0.22 + minDim * 0.005));
+        bx = clamp(bx - padPx, 0, W - 16);
+        by = clamp(by - padPx, 0, H - 16);
+        bw = clamp(bw + padPx * 2, 22, W - bx);
+        bh = clamp(bh + padPx * 2, 22, H - by);
+
         return { x: Math.round(bx), y: Math.round(by), w: Math.round(bw), h: Math.round(bh), detected: true };
       }
 
-      function detectGeminiLogo(sourceCanvas) {
-        const W = sourceCanvas.width, H = sourceCanvas.height;
-        if (W < 64 || H < 64) return getDefaultGeminiBox(W, H);
-
-        const minDim = Math.min(W, H);
-        const roiW = Math.min(W, Math.max(Math.round(W * 0.18), Math.round(minDim * 0.18)));
-        const roiH = Math.min(H, Math.max(Math.round(H * 0.18), Math.round(minDim * 0.18)));
-        const roiX = W - roiW, roiY = H - roiH;
-
-        const maxSide = 200;
-        const scale = Math.min(1, maxSide / Math.max(roiW, roiH));
-        const aw = Math.max(24, Math.round(roiW * scale));
-        const ah = Math.max(24, Math.round(roiH * scale));
-
-        const work = document.createElement("canvas");
-        work.width = aw; work.height = ah;
-        const wctx = work.getContext("2d", { willReadFrequently: true });
-        wctx.drawImage(sourceCanvas, roiX, roiY, roiW, roiH, 0, 0, aw, ah);
-        const d = wctx.getImageData(0, 0, aw, ah).data;
-        releaseCanvas(work);
-
-        const lum = new Float32Array(aw * ah);
-        const sat = new Float32Array(aw * ah);
-        for (let i = 0; i < aw * ah; i++) {
-          const p = i * 4;
-          const r = d[p], g = d[p + 1], b = d[p + 2];
-          lum[i] = 0.299 * r + 0.587 * g + 0.114 * b;
-          sat[i] = Math.max(r, g, b) - Math.min(r, g, b);
-        }
-        return detectGeminiLogoFromLuminance(lum, sat, aw, ah, roiX, roiY, W, H, scale);
-      }
-
       /* =========================================================================
-       * Core Mathematical Background Interpolation & Gaussian Softening
-       * ========================================================================= */
-      function harmonicBoundaryFill(rgba, w, h, mask, iterations) {
-        const out = new Float32Array(w * h * 3);
-        const fixed = new Uint8Array(w * h);
-
-        let minX = w, maxX = -1, minY = h, maxY = -1;
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            const idx = y * w + x;
-            const p3 = idx * 3, p4 = idx * 4;
-            out[p3] = rgba[p4]; out[p3 + 1] = rgba[p4 + 1]; out[p3 + 2] = rgba[p4 + 2];
-            if (mask[idx] === 0) fixed[idx] = 1;
-            else {
-              if (x < minX) minX = x; if (x > maxX) maxX = x;
-              if (y < minY) minY = y; if (y > maxY) maxY = y;
-            }
-          }
-        }
-        if (maxX < minX) return out;
-
-        const leftValid = minX > 0, rightValid = maxX < w - 1;
-        const topValid = minY > 0, bottomValid = maxY < h - 1;
-        const bw = Math.max(1, maxX - minX + 1), bh = Math.max(1, maxY - minY + 1);
-
-        for (let y = minY; y <= maxY; y++) {
-          for (let x = minX; x <= maxX; x++) {
-            const idx = y * w + x;
-            if (fixed[idx]) continue;
-            let rs = 0, gs = 0, bs = 0, ws = 0;
-            if (leftValid) { const p = (y * w + (minX - 1)) * 4; const wt = 1 / ((x - minX + 1) / bw + 0.05); rs += rgba[p] * wt; gs += rgba[p + 1] * wt; bs += rgba[p + 2] * wt; ws += wt; }
-            if (rightValid) { const p = (y * w + (maxX + 1)) * 4; const wt = 1 / ((maxX - x + 1) / bw + 0.05); rs += rgba[p] * wt; gs += rgba[p + 1] * wt; bs += rgba[p + 2] * wt; ws += wt; }
-            if (topValid) { const p = ((minY - 1) * w + x) * 4; const wt = 1 / ((y - minY + 1) / bh + 0.05); rs += rgba[p] * wt; gs += rgba[p + 1] * wt; bs += rgba[p + 2] * wt; ws += wt; }
-            if (bottomValid) { const p = ((maxY + 1) * w + x) * 4; const wt = 1 / ((maxY - y + 1) / bh + 0.05); rs += rgba[p] * wt; gs += rgba[p + 1] * wt; bs += rgba[p + 2] * wt; ws += wt; }
-            if (ws > 0) { const p3 = idx * 3; out[p3] = rs / ws; out[p3 + 1] = gs / ws; out[p3 + 2] = bs / ws; }
-          }
-        }
-
-        const omega = 1.45;
-        for (let iter = 0; iter < iterations; iter++) {
-          for (let y = minY; y <= maxY; y++) {
-            for (let x = minX; x <= maxX; x++) {
-              const idx = y * w + x;
-              if (fixed[idx]) continue;
-              let nr = 0, ng = 0, nb = 0, cnt = 0;
-              if (x > 0) { const p = (idx - 1) * 3; nr += out[p]; ng += out[p + 1]; nb += out[p + 2]; cnt++; }
-              if (x < w - 1) { const p = (idx + 1) * 3; nr += out[p]; ng += out[p + 1]; nb += out[p + 2]; cnt++; }
-              if (y > 0) { const p = (idx - w) * 3; nr += out[p]; ng += out[p + 1]; nb += out[p + 2]; cnt++; }
-              if (y < h - 1) { const p = (idx + w) * 3; nr += out[p]; ng += out[p + 1]; nb += out[p + 2]; cnt++; }
-              if (cnt > 0) {
-                const p3 = idx * 3;
-                out[p3] += omega * (nr / cnt - out[p3]);
-                out[p3 + 1] += omega * (ng / cnt - out[p3 + 1]);
-                out[p3 + 2] += omega * (nb / cnt - out[p3 + 2]);
-              }
-            }
-          }
-        }
-        return out;
-      }
-
-      function gaussianBlurFloat(src, w, h, sigma) {
-        if (sigma <= 0.12) return src.slice();
-        const r = Math.min(6, Math.max(1, Math.ceil(sigma * 2.5)));
-        const k = new Float32Array(r * 2 + 1);
-        let kSum = 0;
-        const inv = 1 / (2 * sigma * sigma);
-        for (let i = -r; i <= r; i++) {
-          const v = Math.exp(-i * i * inv);
-          k[i + r] = v;
-          kSum += v;
-        }
-        for (let i = 0; i < k.length; i++) k[i] /= kSum;
-
-        const tmp = new Float32Array(w * h);
-        const dst = new Float32Array(w * h);
-        for (let y = 0; y < h; y++) {
-          const row = y * w;
-          for (let x = 0; x < w; x++) {
-            let acc = 0;
-            for (let i = -r; i <= r; i++) {
-              acc += src[row + clamp(x + i, 0, w - 1)] * k[i + r];
-            }
-            tmp[row + x] = acc;
-          }
-        }
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            let acc = 0;
-            for (let i = -r; i <= r; i++) {
-              acc += tmp[clamp(y + i, 0, h - 1) * w + x] * k[i + r];
-            }
-            dst[y * w + x] = acc;
-          }
-        }
-        return dst;
-      }
-
-      function medianFilter3x3Float(src, w, h) {
-        const dst = new Float32Array(w * h);
-        const win = new Float32Array(9);
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            let n = 0;
-            for (let dy = -1; dy <= 1; dy++) {
-              const yy = clamp(y + dy, 0, h - 1);
-              for (let dx = -1; dx <= 1; dx++) {
-                win[n++] = src[yy * w + clamp(x + dx, 0, w - 1)];
-              }
-            }
-            win.sort();
-            dst[y * w + x] = win[4];
-          }
-        }
-        return dst;
-      }
-
-      /* =========================================================================
-       * Parametric 4-Pointed Gemini Sparkle Model + Optimal L2 Fitting
-       * Implicit curve: | (x-cx)/rx |^p + | (y-cy)/ry |^p <= 1
-       * ========================================================================= */
-      function buildSparkleTemplate(w, h, cx, cy, rx, ry, p, softSigma) {
-        const tpl = new Float32Array(w * h);
-        const safeRx = Math.max(4, rx);
-        const safeRy = Math.max(4, ry);
-        const safeP = clamp(p, 0.35, 1.0);
-        const subs = [0.125, 0.375, 0.625, 0.875];
-
-        for (let y = 0; y < h; y++) {
-          for (let x = 0; x < w; x++) {
-            const px = x + 0.5;
-            const py = y + 0.5;
-            const adx = Math.abs(px - cx);
-            const ady = Math.abs(py - cy);
-            if (adx > safeRx + 2 || ady > safeRy + 2) continue;
-
-            const u = adx / safeRx;
-            const v = ady / safeRy;
-            const dCenter = Math.pow(u, safeP) + Math.pow(v, safeP);
-
-            if (dCenter <= 0.55) {
-              tpl[y * w + x] = 1.0;
-            } else if (dCenter >= 1.65) {
-              tpl[y * w + x] = 0.0;
-            } else {
-              let hits = 0;
-              for (let sy = 0; sy < 4; sy++) {
-                const sv = Math.abs((y + subs[sy]) - cy) / safeRy;
-                const svp = Math.pow(sv, safeP);
-                for (let sx = 0; sx < 4; sx++) {
-                  const su = Math.abs((x + subs[sx]) - cx) / safeRx;
-                  if (Math.pow(su, safeP) + svp <= 1.0) hits++;
-                }
-              }
-              tpl[y * w + x] = hits / 16;
-            }
-          }
-        }
-
-        if (softSigma > 0.12) {
-          return gaussianBlurFloat(tpl, w, h, softSigma);
-        }
-        return tpl;
-      }
-
-      function scoreSparkleFit(resp, w, h, cx, cy, rx, ry, p) {
-        let dot = 0, tt = 0;
-        const x0 = Math.max(0, Math.floor(cx - rx - 1));
-        const x1 = Math.min(w - 1, Math.ceil(cx + rx + 1));
-        const y0 = Math.max(0, Math.floor(cy - ry - 1));
-        const y1 = Math.min(h - 1, Math.ceil(cy + ry + 1));
-        const invRx = 1 / Math.max(3, rx);
-        const invRy = 1 / Math.max(3, ry);
-
-        for (let y = y0; y <= y1; y++) {
-          const v = Math.abs(y + 0.5 - cy) * invRy;
-          const vp = Math.pow(v, p);
-          const row = y * w;
-          for (let x = x0; x <= x1; x++) {
-            const u = Math.abs(x + 0.5 - cx) * invRx;
-            const d = Math.pow(u, p) + vp;
-            if (d <= 1.05) {
-              const t = d <= 0.92 ? 1.0 : (1.05 - d) / 0.13;
-              dot += resp[row + x] * t;
-              tt += t * t;
-            }
-          }
-        }
-
-        if (tt < 4 || dot <= 0) return { score: -1, alpha: 0.38 };
-        return { score: (dot * dot) / tt, alpha: clamp(dot / tt, 0.05, 0.92) };
-      }
-
-      /**
-       * Fits (cx, cy, rx, ry, p, alpha0) against estimated alpha map (single image or multi-frame median)
-       */
-      function fitGeminiSparkle(alphaMap, bw, bh) {
-        const smooth = gaussianBlurFloat(alphaMap, bw, bh, 0.7);
-        let maxVal = 0;
-        for (let i = 0; i < smooth.length; i++) if (smooth[i] > maxVal) maxVal = smooth[i];
-
-        if (maxVal < 0.045) {
-          const defR = Math.min(bw, bh) * 0.36;
-          return { cx: bw * 0.5, cy: bh * 0.5, rx: defR, ry: defR, p: 0.60, alpha0: 0.38, confidence: 0 };
-        }
-
-        // Compute rough centroid of strong response pixels
-        const thr = maxVal * 0.32;
-        let sx = 0, sy = 0, sw = 0;
-        for (let y = 0; y < bh; y++) {
-          for (let x = 0; x < bw; x++) {
-            const v = smooth[y * bw + x];
-            if (v >= thr) { sx += (x + 0.5) * v; sy += (y + 0.5) * v; sw += v; }
-          }
-        }
-        const cx0 = sw > 0 ? sx / sw : bw * 0.5;
-        const cy0 = sw > 0 ? sy / sw : bh * 0.5;
-
-        // Downsample for blazing fast coarse search
-        const dsMax = 38;
-        const dsScale = Math.min(1, dsMax / Math.max(bw, bh));
-        const dw = Math.max(16, Math.round(bw * dsScale));
-        const dh = Math.max(16, Math.round(bh * dsScale));
-        const ds = new Float32Array(dw * dh);
-        for (let y = 0; y < dh; y++) {
-          const oy = Math.min(bh - 1, Math.floor(y / dsScale));
-          for (let x = 0; x < dw; x++) {
-            ds[y * dw + x] = smooth[oy * bw + Math.min(bw - 1, Math.floor(x / dsScale))];
-          }
-        }
-
-        const dcx0 = cx0 * dsScale;
-        const dcy0 = cy0 * dsScale;
-        const dMin = Math.min(dw, dh);
-
-        let best = { score: -1, cx: dcx0, cy: dcy0, rx: dMin * 0.36, ry: dMin * 0.36, p: 0.60, alpha: 0.38 };
-        const pList = [0.46, 0.54, 0.62, 0.70, 0.80];
-        const rList = [0.26, 0.32, 0.38, 0.44, 0.49];
-        const offList = [-4, -2, 0, 2, 4];
-
-        for (const p of pList) {
-          for (const rf of rList) {
-            const r = dMin * rf;
-            for (const oy of offList) {
-              const cy = clamp(dcy0 + oy, dw * 0.15, dh * 0.85);
-              for (const ox of offList) {
-                const cx = clamp(dcx0 + ox, dw * 0.15, dw * 0.85);
-                const res = scoreSparkleFit(ds, dw, dh, cx, cy, r, r, p);
-                if (res.score > best.score) {
-                  best = { score: res.score, cx, cy, rx: r, ry: r, p, alpha: res.alpha };
-                }
-              }
-            }
-          }
-        }
-
-        // Convert back to full box coords and run fine coordinate descent
-        let cx = best.cx / dsScale;
-        let cy = best.cy / dsScale;
-        let rx = best.rx / dsScale;
-        let ry = best.ry / dsScale;
-        let p = best.p;
-        let bestScore = scoreSparkleFit(smooth, bw, bh, cx, cy, rx, ry, p).score;
-
-        const steps = [
-          { pos: 2.0, rad: 2.5, p: 0.06 },
-          { pos: 1.0, rad: 1.2, p: 0.03 },
-          { pos: 0.5, rad: 0.5, p: 0.015 }
-        ];
-
-        for (const st of steps) {
-          for (let pass = 0; pass < 2; pass++) {
-            for (const d of [-st.pos, st.pos]) {
-              const s1 = scoreSparkleFit(smooth, bw, bh, cx + d, cy, rx, ry, p);
-              if (s1.score > bestScore) { bestScore = s1.score; cx += d; }
-              const s2 = scoreSparkleFit(smooth, bw, bh, cx, cy + d, rx, ry, p);
-              if (s2.score > bestScore) { bestScore = s2.score; cy += d; }
-            }
-            for (const d of [-st.rad, st.rad]) {
-              const nrx = clamp(rx + d, 5, bw * 0.52);
-              const s1 = scoreSparkleFit(smooth, bw, bh, cx, cy, nrx, ry, p);
-              if (s1.score > bestScore) { bestScore = s1.score; rx = nrx; }
-              const nry = clamp(ry + d, 5, bh * 0.52);
-              const s2 = scoreSparkleFit(smooth, bw, bh, cx, cy, rx, nry, p);
-              if (s2.score > bestScore) { bestScore = s2.score; ry = nry; }
-            }
-            for (const d of [-st.p, st.p]) {
-              const np = clamp(p + d, 0.40, 0.92);
-              const sp = scoreSparkleFit(smooth, bw, bh, cx, cy, rx, ry, np);
-              if (sp.score > bestScore) { bestScore = sp.score; p = np; }
-            }
-          }
-        }
-
-        // Robust median core opacity (rejects texture/outlier spots inside star!)
-        const tpl = buildSparkleTemplate(bw, bh, cx, cy, rx, ry, p, 0.4);
-        const coreVals = [];
-        for (let i = 0; i < alphaMap.length; i++) {
-          if (tpl[i] >= 0.92 && alphaMap[i] > 0.02) {
-            coreVals.push(alphaMap[i]);
-          }
-        }
-
-        const l2Alpha = scoreSparkleFit(alphaMap, bw, bh, cx, cy, rx, ry, p).alpha;
-        const medCore = coreVals.length >= 10 ? medianOf(coreVals) : l2Alpha;
-        const alpha0 = clamp(0.65 * medCore + 0.35 * l2Alpha, 0.05, 0.92);
-
-        // Compute rough R² confidence
-        let totalEnergy = 0, residEnergy = 0;
-        for (let i = 0; i < alphaMap.length; i++) {
-          const v = smooth[i];
-          const pred = tpl[i] * alpha0;
-          totalEnergy += v * v;
-          residEnergy += (v - pred) * (v - pred);
-        }
-        const confidence = totalEnergy > 0.01 ? clamp(1 - residEnergy / totalEnergy, 0, 1) : 0;
-
-        return { cx, cy, rx, ry, p, alpha0, confidence };
-      }
-
-      /* =========================================================================
-       * Calibration: Single-Image Alpha Estimation & Multi-Frame Video Median
-       * ========================================================================= */
-      function estimateSingleFrameRawAlpha(ctx, W, H, box, whiteLevel) {
-        const bx = clamp(Math.round(box.x), 0, W - 8);
-        const by = clamp(Math.round(box.y), 0, H - 8);
-        const bw = clamp(Math.round(box.w), 8, W - bx);
-        const bh = clamp(Math.round(box.h), 8, H - by);
-
-        const pad = 6;
-        const cropX = Math.max(0, bx - pad);
-        const cropY = Math.max(0, by - pad);
-        const cropX2 = Math.min(W, bx + bw + pad);
-        const cropY2 = Math.min(H, by + bh + pad);
-        const cropW = cropX2 - cropX;
-        const cropH = cropY2 - cropY;
-        const rx = bx - cropX, ry = by - cropY;
-
-        const imgData = ctx.getImageData(cropX, cropY, cropW, cropH).data;
-        const mask = new Uint8Array(cropW * cropH);
-        for (let y = ry; y < ry + bh; y++) {
-          for (let x = rx; x < rx + bw; x++) mask[y * cropW + x] = 1;
-        }
-        const bgRgb = harmonicBoundaryFill(imgData, cropW, cropH, mask, 34);
-
-        const rawLight = new Float32Array(bw * bh);
-        const rawDark = new Float32Array(bw * bh);
-
-        for (let ly = 0; ly < bh; ly++) {
-          const y = ry + ly;
-          for (let lx = 0; lx < bw; lx++) {
-            const x = rx + lx;
-            const cIdx = y * cropW + x;
-            const p4 = cIdx * 4, p3 = cIdx * 3;
-            const lObs = 0.299 * imgData[p4] + 0.587 * imgData[p4 + 1] + 0.114 * imgData[p4 + 2];
-            const lBg = 0.299 * bgRgb[p3] + 0.587 * bgRgb[p3 + 1] + 0.114 * bgRgb[p3 + 2];
-            const dL = lObs - lBg;
-
-            const denomL = whiteLevel - lBg;
-            if (denomL >= 26) rawLight[ly * bw + lx] = clamp(dL / denomL, 0, 0.94);
-            if (lBg >= 28 && dL < -8) rawDark[ly * bw + lx] = clamp(-dL / lBg, 0, 0.6);
-          }
-        }
-
-        const fitted = fitGeminiSparkle(rawLight, bw, bh);
-
-        // Step-perimeter refinement for alpha0 on single image (resists diagonal gradients!)
-        const tpl = buildSparkleTemplate(bw, bh, fitted.cx, fitted.cy, fitted.rx, fitted.ry, fitted.p, 0.25);
-        const perimAlphas = [];
-        for (let ly = 2; ly < bh - 2; ly++) {
-          for (let lx = 2; lx < bw - 2; lx++) {
-            const li = ly * bw + lx;
-            if (tpl[li] < 0.90) continue;
-            // Find direction pointing away from center toward closest outside pixel
-            const vx = lx + 0.5 - fitted.cx;
-            const vy = ly + 0.5 - fitted.cy;
-            const vlen = Math.hypot(vx, vy) || 1;
-            const ux = vx / vlen, uy = vy / vlen;
-            const ox = Math.round(lx + ux * 3.5);
-            const oy = Math.round(ly + uy * 3.5);
-            if (ox < 0 || ox >= bw || oy < 0 || oy >= bh) continue;
-            const oi = oy * bw + ox;
-            if (tpl[oi] > 0.05) continue;
-
-            const pIn = ((ry + ly) * cropW + (rx + lx)) * 4;
-            const pOut = ((ry + oy) * cropW + (rx + ox)) * 4;
-            const lIn = 0.299 * imgData[pIn] + 0.587 * imgData[pIn + 1] + 0.114 * imgData[pIn + 2];
-            const lOut = 0.299 * imgData[pOut] + 0.587 * imgData[pOut + 1] + 0.114 * imgData[pOut + 2];
-            const denom = whiteLevel - lOut;
-            if (denom >= 28) {
-              const aEst = (lIn - lOut) / denom;
-              if (aEst > 0.05 && aEst < 0.92) perimAlphas.push(aEst);
-            }
-          }
-        }
-        if (perimAlphas.length >= 12) {
-          fitted.alpha0 = clamp(medianOf(perimAlphas), 0.05, 0.92);
-        }
-
-        // Clean single-image adaptive map
-        const cleanLight = medianFilter3x3Float(rawLight, bw, bh);
-        for (let i = 0; i < cleanLight.length; i++) if (cleanLight[i] < 0.03) cleanLight[i] = 0;
-
-        return {
-          bx, by, bw, bh,
-          medLight: cleanLight,
-          medDark: new Float32Array(bw * bh), // Single-frame dark shadows unreliable; keep 0
-          fitted,
-          sampleCount: 1,
-          whiteLevel
-        };
-      }
-
-      /**
-       * Multi-Frame Statistical Median Calibration for Video:
-       * Samples up to 16 evenly spaced frames across the whole video.
-       * Any moving object flying across the box in some frames is completely ignored by the median!
-       */
-      function calibrateVideoWatermark(objectUrl, width, height, box, whiteLevel, onProgress) {
-        return new Promise((resolve, reject) => {
-          const v = document.createElement("video");
-          v.muted = true;
-          v.playsInline = true;
-          v.preload = "auto";
-          v.src = objectUrl;
-
-          const bx = clamp(Math.round(box.x), 0, width - 8);
-          const by = clamp(Math.round(box.y), 0, height - 8);
-          const bw = clamp(Math.round(box.w), 8, width - bx);
-          const bh = clamp(Math.round(box.h), 8, height - by);
-
-          const pad = 6;
-          const cropX = Math.max(0, bx - pad);
-          const cropY = Math.max(0, by - pad);
-          const cropX2 = Math.min(width, bx + bw + pad);
-          const cropY2 = Math.min(height, by + bh + pad);
-          const cropW = cropX2 - cropX;
-          const cropH = cropY2 - cropY;
-          const rx = bx - cropX, ry = by - cropY;
-
-          const work = document.createElement("canvas");
-          work.width = cropW;
-          work.height = cropH;
-          const wctx = work.getContext("2d", { willReadFrequently: true });
-
-          const boxMask = new Uint8Array(cropW * cropH);
-          for (let y = ry; y < ry + bh; y++) {
-            for (let x = rx; x < rx + bw; x++) boxMask[y * cropW + x] = 1;
-          }
-
-          const totalPx = bw * bh;
-          const samplesL = Array.from({ length: totalPx }, () => []);
-          const samplesD = Array.from({ length: totalPx }, () => []);
-
-          const cleanup = () => {
-            v.onloadeddata = null;
-            v.onseeked = null;
-            v.onerror = null;
-            v.removeAttribute("src");
-            v.load();
-            releaseCanvas(work);
-          };
-
-          const seekOnce = (t) => new Promise((res) => {
-            let done = false;
-            const timer = setTimeout(() => { if (!done) { done = true; v.onseeked = null; res(false); } }, 1600);
-            v.onseeked = () => { if (!done) { done = true; clearTimeout(timer); v.onseeked = null; res(true); } };
-            try { v.currentTime = t; } catch { clearTimeout(timer); res(false); }
-          });
-
-          const globalTimer = setTimeout(() => {
-            cleanup();
-            reject(new Error("Calibration timeout"));
-          }, 22000);
-
-          v.onerror = () => {
-            clearTimeout(globalTimer);
-            cleanup();
-            reject(new Error(UI_TEXT.errLoadVideo));
-          };
-
-          v.onloadeddata = async () => {
-            v.onloadeddata = null;
-            try {
-              const dur = Math.max(0, v.duration || 0);
-              const numSamples = dur >= 3 ? 16 : dur >= 1 ? 10 : dur >= 0.3 ? 5 : 2;
-              const times = [];
-              for (let i = 0; i < numSamples; i++) {
-                times.push(dur > 0.1 ? dur * (0.04 + (0.90 * i) / Math.max(1, numSamples - 1)) : 0);
-              }
-
-              let validFrames = 0;
-              for (let fi = 0; fi < times.length; fi++) {
-                if (state.cancelRequested) break;
-                const ok = await seekOnce(times[fi]);
-                if (!ok && fi > 0) continue;
-
-                wctx.drawImage(v, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
-                const d = wctx.getImageData(0, 0, cropW, cropH).data;
-                const bgRgb = harmonicBoundaryFill(d, cropW, cropH, boxMask, 26);
-
-                for (let ly = 0; ly < bh; ly++) {
-                  const y = ry + ly;
-                  for (let lx = 0; lx < bw; lx++) {
-                    const x = rx + lx;
-                    const cIdx = y * cropW + x;
-                    const p4 = cIdx * 4, p3 = cIdx * 3;
-                    const lObs = 0.299 * d[p4] + 0.587 * d[p4 + 1] + 0.114 * d[p4 + 2];
-                    const lBg = 0.299 * bgRgb[p3] + 0.587 * bgRgb[p3 + 1] + 0.114 * bgRgb[p3 + 2];
-                    const dL = lObs - lBg;
-
-                    const bi = ly * bw + lx;
-                    const denomL = whiteLevel - lBg;
-                    if (denomL >= 28) {
-                      samplesL[bi].push(clamp(dL / denomL, -0.15, 0.94));
-                    }
-                    if (lBg >= 32) {
-                      samplesD[bi].push(clamp(-dL / lBg, -0.15, 0.75));
-                    }
-                  }
-                }
-                validFrames++;
-                if (typeof onProgress === "function") {
-                  onProgress(Math.round(((fi + 1) / times.length) * 100));
-                }
-              }
-
-              clearTimeout(globalTimer);
-              cleanup();
-
-              if (validFrames === 0) {
-                reject(new Error(UI_TEXT.errLoadVideo));
-                return;
-              }
-
-              const medL = new Float32Array(totalPx);
-              const medD = new Float32Array(totalPx);
-              for (let i = 0; i < totalPx; i++) {
-                const lVal = samplesL[i].length > 0 ? medianOf(samplesL[i]) : 0;
-                const dVal = samplesD[i].length > 0 ? medianOf(samplesD[i]) : 0;
-                medL[i] = lVal > 0.025 ? clamp(lVal, 0, 0.93) : 0;
-                medD[i] = dVal > 0.045 ? clamp(dVal, 0, 0.70) : 0;
-              }
-
-              const cleanL = medianFilter3x3Float(medL, bw, bh);
-              const cleanD = medianFilter3x3Float(medD, bw, bh);
-              const fitted = fitGeminiSparkle(cleanL, bw, bh);
-
-              resolve({
-                bx, by, bw, bh,
-                medLight: cleanL,
-                medDark: cleanD,
-                fitted,
-                sampleCount: validFrames,
-                whiteLevel
-              });
-            } catch (err) {
-              clearTimeout(globalTimer);
-              cleanup();
-              reject(err);
-            }
-          };
-        });
-      }
-
-      /**
-       * Generates active (alphaLight, alphaDark) maps for current user settings & calibration profile
-       */
-      function buildActiveReverseAlphaMaps(calib, settings) {
-        const { bw, bh, medLight, medDark, fitted } = calib;
-        const total = bw * bh;
-        const outL = new Float32Array(total);
-        const outD = new Float32Array(total);
-
-        const targetAlpha0 = settings.opacityAuto ? fitted.alpha0 : settings.opacity;
-        const targetP = settings.shapePAuto ? fitted.p : settings.shapeP;
-
-        if (settings.maskShape === "sparkle") {
-          const tpl = buildSparkleTemplate(bw, bh, fitted.cx, fitted.cy, fitted.rx, fitted.ry, targetP, settings.alphaSoft);
-          for (let i = 0; i < total; i++) {
-            outL[i] = clamp(tpl[i] * targetAlpha0, 0, 0.93);
-            // Also keep tiny verified dark shadow if video multi-frame detected a consistent drop shadow
-            if (calib.sampleCount >= 4 && medDark[i] > 0.05 && tpl[i] < 0.15) {
-              outD[i] = clamp(medDark[i], 0, 0.65);
-            }
-          }
-        } else {
-          // Adaptive map (or box fallback): preserves exact multi-frame shape of ANY logo/Veo text
-          let maxM = 0;
-          const vals = [];
-          for (let i = 0; i < total; i++) {
-            if (medLight[i] > 0.05) vals.push(medLight[i]);
-            if (medLight[i] > maxM) maxM = medLight[i];
-          }
-          // Estimate nominal plateau opacity of adaptive map using 85th percentile of active pixels
-          let baseLevel = maxM;
-          if (vals.length >= 12) {
-            vals.sort((a, b) => a - b);
-            baseLevel = vals[Math.floor(vals.length * 0.85)];
-          }
-          const scale = (!settings.opacityAuto && baseLevel > 0.04) ? (targetAlpha0 / baseLevel) : 1.0;
-
-          const softL = settings.alphaSoft > 0.15 ? gaussianBlurFloat(medLight, bw, bh, settings.alphaSoft * 0.55) : medLight;
-          for (let i = 0; i < total; i++) {
-            outL[i] = clamp(softL[i] * scale, 0, 0.93);
-            outD[i] = calib.sampleCount >= 4 ? clamp(medDark[i], 0, 0.65) : 0;
-          }
-        }
-
-        // Collect active pixel indices for ultra-fast inner loop in video processing
-        const activeIndices = [];
-        const edgeIndices = [];
-        for (let i = 0; i < total; i++) {
-          if (outL[i] > 0.004 || outD[i] > 0.01) {
-            activeIndices.push(i);
-            if (outL[i] > 0.03 && outL[i] < 0.94 * targetAlpha0) {
-              edgeIndices.push(i);
-            }
-          }
-        }
-
-        return {
-          bx: calib.bx, by: calib.by, bw, bh,
-          alphaL: outL, alphaD: outD,
-          activeIndices, edgeIndices,
-          whiteLevel: settings.whiteLevel,
-          edgeClean: settings.edgeClean,
-          appliedAlpha0: targetAlpha0,
-          appliedP: targetP
-        };
-      }
-
-      /**
-       * Vectorized Reverse Alpha Unblend directly on a canvas context region.
-       * Runs in < 0.2 ms per frame on 1080p/4K video! Preserves flying objects underneath 100%.
-       */
-      function applyReverseAlphaPatch(ctx, W, H, mapProfile) {
-        if (!mapProfile || mapProfile.activeIndices.length === 0) return;
-        const { bx, by, bw, bh, alphaL, alphaD, activeIndices, whiteLevel, edgeClean } = mapProfile;
-
-        const pad = 2;
-        const cx = Math.max(0, bx - pad);
-        const cy = Math.max(0, by - pad);
-        const cx2 = Math.min(W, bx + bw + pad);
-        const cy2 = Math.min(H, by + bh + pad);
-        const cw = cx2 - cx;
-        const ch = cy2 - cy;
-        const ox = bx - cx;
-        const oy = by - cy;
-
-        const imgData = ctx.getImageData(cx, cy, cw, ch);
-        const d = imgData.data;
-
-        for (let k = 0; k < activeIndices.length; k++) {
-          const i = activeIndices[k];
-          const lx = i % bw;
-          const ly = (i - lx) / bw;
-          const p = ((oy + ly) * cw + (ox + lx)) * 4;
-
-          let r = d[p], g = d[p + 1], b = d[p + 2];
-          const aL = alphaL[i];
-          if (aL > 0.004) {
-            const inv = 1 / Math.max(0.08, 1 - aL);
-            r = (r - aL * whiteLevel) * inv;
-            g = (g - aL * whiteLevel) * inv;
-            b = (b - aL * whiteLevel) * inv;
-          }
-          const aD = alphaD[i];
-          if (aD > 0.01) {
-            const invD = 1 / Math.max(0.25, 1 - aD);
-            r *= invD; g *= invD; b *= invD;
-          }
-
-          d[p] = clamp(Math.round(r), 0, 255);
-          d[p + 1] = clamp(Math.round(g), 0, 255);
-          d[p + 2] = clamp(Math.round(b), 0, 255);
-        }
-
-        // Micro edge-ring cleanup strictly along the 1px anti-aliased boundary to eliminate H.264/JPEG ringing shimmer
-        if (edgeClean > 0) {
-          const peak = Math.max(0.12, mapProfile.appliedAlpha0 || 0.38);
-          const snap = new Uint8ClampedArray(d);
-          const passes = edgeClean;
-          const blendStrength = edgeClean === 1 ? 0.36 : edgeClean === 2 ? 0.56 : 0.74;
-
-          for (let pass = 0; pass < passes; pass++) {
-            for (let ly = 1; ly < bh - 1; ly++) {
-              for (let lx = 1; lx < bw - 1; lx++) {
-                const i = ly * bw + lx;
-                const a = alphaL[i];
-                // Only touch the thin transition ring (never interior texture or clean exterior!)
-                const isBoundary =
-                  (a > 0.01 && a < peak * 0.90) ||
-                  (a <= 0.01 && (alphaL[i - 1] > 0.06 || alphaL[i + 1] > 0.06 || alphaL[i - bw] > 0.06 || alphaL[i + bw] > 0.06));
-                if (!isBoundary) continue;
-
-                const px = ox + lx, py = oy + ly;
-                if (px < 1 || px >= cw - 1 || py < 1 || py >= ch - 1) continue;
-                const p0 = (py * cw + px) * 4;
-                const r0 = snap[p0], g0 = snap[p0 + 1], b0 = snap[p0 + 2];
-
-                let rs = 0, gs = 0, bs = 0, ws = 0;
-                for (let dy = -1; dy <= 1; dy++) {
-                  for (let dx = -1; dx <= 1; dx++) {
-                    if (dx === 0 && dy === 0) continue;
-                    const pn = ((py + dy) * cw + (px + dx)) * 4;
-                    const dr = snap[pn] - r0;
-                    const dg = snap[pn + 1] - g0;
-                    const db = snap[pn + 2] - b0;
-                    const colorDist = Math.abs(dr) + Math.abs(dg) + Math.abs(db);
-                    // Edge-preserving bilateral weight protects real flying edges crossing the boundary!
-                    const w = Math.exp(-colorDist / 38);
-                    rs += snap[pn] * w; gs += snap[pn + 1] * w; bs += snap[pn + 2] * w; ws += w;
-                  }
-                }
-                if (ws > 0.01) {
-                  d[p0] = Math.round(r0 * (1 - blendStrength) + (rs / ws) * blendStrength);
-                  d[p0 + 1] = Math.round(g0 * (1 - blendStrength) + (gs / ws) * blendStrength);
-                  d[p0 + 2] = Math.round(b0 * (1 - blendStrength) + (bs / ws) * blendStrength);
-                }
-              }
-            }
-            if (pass + 1 < passes) snap.set(d);
-          }
-        }
-
-        ctx.putImageData(imgData, cx, cy);
-      }
-
-      /* =========================================================================
-       * Inpaint/Clone Mirror/Blur Engine (Fallback for solid opaque logos)
+       * Core Mathematical Primitives: Chamfer Distance, Pyramidal Push-Pull,
+       * Hysteresis Anti-Ghost Masking & Reverse Alpha Unblending
        * ========================================================================= */
       function computeDistanceField(binMask, w, h) {
         const INF = 1e6;
         const dist = new Float32Array(w * h);
         for (let i = 0; i < w * h; i++) dist[i] = binMask[i] ? 0 : INF;
+
         for (let y = 0; y < h; y++) {
           const row = y * w;
           for (let x = 0; x < w; x++) {
@@ -2915,6 +2129,7 @@
             dist[idx] = d;
           }
         }
+
         for (let y = h - 1; y >= 0; y--) {
           const row = y * w;
           for (let x = w - 1; x >= 0; x--) {
@@ -2932,234 +2147,516 @@
         return dist;
       }
 
-      function buildInpaintMask(cropW, cropH, rx, ry, bw, bh, opts, touchesEdge, calibOrNull) {
-        const total = cropW * cropH;
-        const alpha = new Float32Array(total);
-        const cvMask = new Uint8Array(total);
-        const expand = opts.expand;
-        const feather = Math.max(0.5, opts.feather);
+      function runPyramidalPushPull(rgba, w, h, mask, relaxIters = 10) {
+        const levels = [];
+        const n0 = w * h;
+        const r0 = new Float32Array(n0);
+        const g0 = new Float32Array(n0);
+        const b0 = new Float32Array(n0);
+        const w0 = new Float32Array(n0);
 
-        if (opts.maskShape !== "box" && calibOrNull) {
-          const base = new Uint8Array(total);
-          if (opts.maskShape === "sparkle") {
-            const f = calibOrNull.fitted;
-            const targetP = opts.shapePAuto ? f.p : opts.shapeP;
-            const tpl = buildSparkleTemplate(bw, bh, f.cx, f.cy, f.rx, f.ry, targetP, 0);
-            for (let ly = 0; ly < bh; ly++) {
-              for (let lx = 0; lx < bw; lx++) {
-                if (tpl[ly * bw + lx] > 0.15) base[(ry + ly) * cropW + (rx + lx)] = 1;
-              }
-            }
+        let hasHole = false;
+        for (let i = 0; i < n0; i++) {
+          if (mask[i] === 0) {
+            const p = i * 4;
+            r0[i] = rgba[p];
+            g0[i] = rgba[p + 1];
+            b0[i] = rgba[p + 2];
+            w0[i] = 1.0;
           } else {
-            for (let ly = 0; ly < bh; ly++) {
-              for (let lx = 0; lx < bw; lx++) {
-                if (calibOrNull.medLight[ly * bw + lx] > 0.05) base[(ry + ly) * cropW + (rx + lx)] = 1;
+            hasHole = true;
+          }
+        }
+
+        if (!hasHole) return new Uint8ClampedArray(rgba);
+
+        levels.push({ w, h, r: r0, g: g0, b: b0, wt: w0 });
+
+        let cur = levels[0];
+        while (cur.w > 2 || cur.h > 2) {
+          const nw = Math.max(1, Math.ceil(cur.w / 2));
+          const nh = Math.max(1, Math.ceil(cur.h / 2));
+          const nn = nw * nh;
+          const nr = new Float32Array(nn);
+          const ng = new Float32Array(nn);
+          const nb = new Float32Array(nn);
+          const nwt = new Float32Array(nn);
+
+          for (let y = 0; y < nh; y++) {
+            const sy0 = y * 2;
+            const sy1 = Math.min(cur.h - 1, sy0 + 1);
+            for (let x = 0; x < nw; x++) {
+              const sx0 = x * 2;
+              const sx1 = Math.min(cur.w - 1, sx0 + 1);
+              const i00 = sy0 * cur.w + sx0;
+              const i10 = sy0 * cur.w + sx1;
+              const i01 = sy1 * cur.w + sx0;
+              const i11 = sy1 * cur.w + sx1;
+
+              const w00 = cur.wt[i00], w10 = cur.wt[i10], w01 = cur.wt[i01], w11 = cur.wt[i11];
+              const sumW = w00 + w10 + w01 + w11;
+
+              const di = y * nw + x;
+              if (sumW > 1e-6) {
+                nr[di] = (cur.r[i00] * w00 + cur.r[i10] * w10 + cur.r[i01] * w01 + cur.r[i11] * w11) / sumW;
+                ng[di] = (cur.g[i00] * w00 + cur.g[i10] * w10 + cur.g[i01] * w01 + cur.g[i11] * w11) / sumW;
+                nb[di] = (cur.b[i00] * w00 + cur.b[i10] * w10 + cur.b[i01] * w01 + cur.b[i11] * w11) / sumW;
+                nwt[di] = Math.min(1.0, sumW * 0.25);
               }
             }
           }
+          cur = { w: nw, h: nh, r: nr, g: ng, b: nb, wt: nwt };
+          levels.push(cur);
+        }
 
-          let anyHit = false;
-          for (let i = 0; i < total; i++) if (base[i]) { anyHit = true; break; }
-          if (anyHit) {
-            const dist = computeDistanceField(base, cropW, cropH);
-            const solidR = Math.max(1.5, expand);
-            const cvR = solidR + Math.max(1, feather * 0.4);
-            for (let i = 0; i < total; i++) {
-              const d = dist[i];
-              if (d <= cvR) cvMask[i] = 255;
-              if (d <= solidR) alpha[i] = 1.0;
-              else if (d < solidR + feather) {
-                const t = 1 - (d - solidR) / feather;
-                alpha[i] = t * t * (3 - 2 * t);
+        for (let lv = levels.length - 2; lv >= 0; lv--) {
+          const fine = levels[lv];
+          const coarse = levels[lv + 1];
+          const fw = fine.w, fh = fine.h;
+          const cw = coarse.w, ch = coarse.h;
+
+          for (let y = 0; y < fh; y++) {
+            const fy = clamp((y + 0.5) * 0.5 - 0.5, 0, ch - 1);
+            const y0 = Math.floor(fy);
+            const y1 = Math.min(ch - 1, y0 + 1);
+            const ty = fy - y0;
+
+            for (let x = 0; x < fw; x++) {
+              const fi = y * fw + x;
+              const fwVal = fine.wt[fi];
+              if (fwVal >= 0.999) continue;
+
+              const fx = clamp((x + 0.5) * 0.5 - 0.5, 0, cw - 1);
+              const x0 = Math.floor(fx);
+              const x1 = Math.min(cw - 1, x0 + 1);
+              const tx = fx - x0;
+
+              const c00 = y0 * cw + x0, c10 = y0 * cw + x1, c01 = y1 * cw + x0, c11 = y1 * cw + x1;
+              const k00 = (1 - tx) * (1 - ty) * coarse.wt[c00];
+              const k10 = tx * (1 - ty) * coarse.wt[c10];
+              const k01 = (1 - tx) * ty * coarse.wt[c01];
+              const k11 = tx * ty * coarse.wt[c11];
+              const kSum = k00 + k10 + k01 + k11;
+
+              if (kSum > 1e-6) {
+                const ur = (coarse.r[c00] * k00 + coarse.r[c10] * k10 + coarse.r[c01] * k01 + coarse.r[c11] * k11) / kSum;
+                const ug = (coarse.g[c00] * k00 + coarse.g[c10] * k10 + coarse.g[c01] * k01 + coarse.g[c11] * k11) / kSum;
+                const ub = (coarse.b[c00] * k00 + coarse.b[c10] * k10 + coarse.b[c01] * k01 + coarse.b[c11] * k11) / kSum;
+
+                const inv = 1 - fwVal;
+                fine.r[fi] = fine.r[fi] * fwVal + ur * inv;
+                fine.g[fi] = fine.g[fi] * fwVal + ug * inv;
+                fine.b[fi] = fine.b[fi] * fwVal + ub * inv;
+                fine.wt[fi] = fwVal + inv * Math.min(1.0, kSum);
               }
             }
-            return { alpha, cvMask };
           }
         }
 
-        // Full rounded box mask
-        const ex = clamp(rx - expand, 0, cropW - 4);
-        const ey = clamp(ry - expand, 0, cropH - 4);
-        const ex2 = clamp(rx + bw + expand, ex + 4, cropW);
-        const ey2 = clamp(ry + bh + expand, ey + 4, cropH);
-        const ew = ex2 - ex, eh = ey2 - ey;
-        const cx = ex + ew * 0.5, cy = ey + eh * 0.5;
-        const hx = ew * 0.5, hy = eh * 0.5;
-        const cr = Math.min(hx, hy) * 0.22;
-        const cvDilate = Math.max(1.5, feather * 0.35);
-
-        for (let y = 0; y < cropH; y++) {
-          for (let x = 0; x < cropW; x++) {
-            let dx = Math.abs(x + 0.5 - cx) - (hx - cr);
-            let dy = Math.abs(y + 0.5 - cy) - (hy - cr);
-            if (touchesEdge.left && x < ex) dx = -cr;
-            if (touchesEdge.right && x >= ex2) dx = -cr;
-            if (touchesEdge.top && y < ey) dy = -cr;
-            if (touchesEdge.bottom && y >= ey2) dy = -cr;
-            const dist = Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - cr;
-            const idx = y * cropW + x;
-            if (dist <= cvDilate) cvMask[idx] = 255;
-            if (dist <= 0) alpha[idx] = 1.0;
-            else if (dist < feather) {
-              const t = 1 - dist / feather;
-              alpha[idx] = t * t * (3 - 2 * t);
-            }
-          }
-        }
-        return { alpha, cvMask };
-      }
-
-      function blurRgbBuffer(srcRgb, w, h, radius) {
-        const r = Math.max(1, Math.round(radius));
-        const tmp = new Float32Array(w * h * 3);
-        const dst = new Float32Array(w * h * 3);
-        for (let y = 0; y < h; y++) {
-          let sr = 0, sg = 0, sb = 0, cnt = 0;
-          const row = y * w;
-          for (let x = 0; x <= Math.min(r, w - 1); x++) { const p = (row + x) * 3; sr += srcRgb[p]; sg += srcRgb[p + 1]; sb += srcRgb[p + 2]; cnt++; }
-          for (let x = 0; x < w; x++) {
-            const p = (row + x) * 3;
-            tmp[p] = sr / cnt; tmp[p + 1] = sg / cnt; tmp[p + 2] = sb / cnt;
-            const ax = x + r + 1, rx = x - r;
-            if (ax < w) { const ap = (row + ax) * 3; sr += srcRgb[ap]; sg += srcRgb[ap + 1]; sb += srcRgb[ap + 2]; cnt++; }
-            if (rx >= 0) { const rp = (row + rx) * 3; sr -= srcRgb[rp]; sg -= srcRgb[rp + 1]; sb -= srcRgb[rp + 2]; cnt--; }
-          }
-        }
-        for (let x = 0; x < w; x++) {
-          let sr = 0, sg = 0, sb = 0, cnt = 0;
-          for (let y = 0; y <= Math.min(r, h - 1); y++) { const p = (y * w + x) * 3; sr += tmp[p]; sg += tmp[p + 1]; sb += tmp[p + 2]; cnt++; }
-          for (let y = 0; y < h; y++) {
-            const p = (y * w + x) * 3;
-            dst[p] = sr / cnt; dst[p + 1] = sg / cnt; dst[p + 2] = sb / cnt;
-            const ay = y + r + 1, ry = y - r;
-            if (ay < h) { const ap = (ay * w + x) * 3; sr += tmp[ap]; sg += tmp[ap + 1]; sb += tmp[ap + 2]; cnt++; }
-            if (ry >= 0) { const rp = (ry * w + x) * 3; sr -= tmp[rp]; sg -= tmp[rp + 1]; sb -= tmp[rp + 2]; cnt--; }
-          }
-        }
-        return dst;
-      }
-
-      function runExemplarPatchInpaint(rgba, w, h, cvMask) {
-        const work = new Float32Array(w * h * 3);
-        const known = new Uint8Array(w * h);
-        const origClean = new Uint8Array(w * h);
         let minX = w, maxX = -1, minY = h, maxY = -1;
         for (let y = 0; y < h; y++) {
           for (let x = 0; x < w; x++) {
-            const idx = y * w + x;
-            const p4 = idx * 4, p3 = idx * 3;
-            work[p3] = rgba[p4]; work[p3 + 1] = rgba[p4 + 1]; work[p3 + 2] = rgba[p4 + 2];
-            if (cvMask[idx] === 0) { known[idx] = 1; origClean[idx] = 1; }
-            else {
-              if (x < minX) minX = x; if (x > maxX) maxX = x;
-              if (y < minY) minY = y; if (y > maxY) maxY = y;
+            if (mask[y * w + x] > 0) {
+              if (x < minX) minX = x;
+              if (x > maxX) maxX = x;
+              if (y < minY) minY = y;
+              if (y > maxY) maxY = y;
             }
           }
         }
-        if (maxX < minX) return new Uint8ClampedArray(rgba);
 
-        const patchRad = 4, step = 3;
-        const searchRad = Math.min(48, Math.max(24, Math.round(Math.max(maxX - minX, maxY - minY) * 0.9)));
-        const validSrc = new Uint8Array(w * h);
-        for (let y = patchRad; y < h - patchRad; y++) {
-          for (let x = patchRad; x < w - patchRad; x++) {
-            let ok = true;
-            for (let dy = -patchRad; dy <= patchRad && ok; dy += 2) {
-              for (let dx = -patchRad; dx <= patchRad; dx += 2) {
-                if (!origClean[(y + dy) * w + x + dx]) { ok = false; break; }
-              }
-            }
-            if (ok && origClean[y * w + x]) validSrc[y * w + x] = 1;
-          }
-        }
-
-        const distFromKnown = computeDistanceField(known, w, h);
-        const tiles = [];
-        for (let ty = minY; ty <= maxY; ty += step) {
-          for (let tx = minX; tx <= maxX; tx += step) {
-            if (!known[ty * w + tx]) tiles.push({ x: tx, y: ty, d: distFromKnown[ty * w + tx] });
-          }
-        }
-        tiles.sort((a, b) => a.d - b.d);
-
-        for (let t = 0; t < tiles.length; t++) {
-          const cx = clamp(tiles[t].x, patchRad, w - 1 - patchRad);
-          const cy = clamp(tiles[t].y, patchRad, h - 1 - patchRad);
-          const sdx = [], sdy = [], sr = [], sg = [], sb = [];
-          for (let dy = -patchRad; dy <= patchRad; dy++) {
-            for (let dx = -patchRad; dx <= patchRad; dx++) {
-              const idx = (cy + dy) * w + cx + dx;
-              if (known[idx]) { sdx.push(dx); sdy.push(dy); sr.push(work[idx * 3]); sg.push(work[idx * 3 + 1]); sb.push(work[idx * 3 + 2]); }
-            }
-          }
-          if (sdx.length === 0) continue;
-
-          let bestX = -1, bestY = -1, bestScore = Infinity;
-          const sMinX = Math.max(patchRad, cx - searchRad), sMaxX = Math.min(w - 1 - patchRad, cx + searchRad);
-          const sMinY = Math.max(patchRad, cy - searchRad), sMaxY = Math.min(h - 1 - patchRad, cy + searchRad);
-          for (let sy = sMinY; sy <= sMaxY; sy += 2) {
-            for (let sx = sMinX; sx <= sMaxX; sx += 2) {
-              if (!validSrc[sy * w + sx]) continue;
-              let ssd = 0;
-              for (let k = 0; k < sdx.length; k++) {
-                const p3 = ((sy + sdy[k]) * w + sx + sdx[k]) * 3;
-                const dr = work[p3] - sr[k], dg = work[p3 + 1] - sg[k], db = work[p3 + 2] - sb[k];
-                ssd += dr * dr + dg * dg + db * db;
-                if (ssd >= bestScore) break;
-              }
-              const cost = ssd + ((sx - cx) * (sx - cx) + (sy - cy) * (sy - cy)) * 0.25 * sdx.length;
-              if (cost < bestScore) { bestScore = cost; bestX = sx; bestY = sy; }
-            }
-          }
-
-          if (bestX >= 0) {
-            let offR = 0, offG = 0, offB = 0;
-            for (let k = 0; k < sdx.length; k++) {
-              const p3 = ((bestY + sdy[k]) * w + bestX + sdx[k]) * 3;
-              offR += sr[k] - work[p3]; offG += sg[k] - work[p3 + 1]; offB += sb[k] - work[p3 + 2];
-            }
-            const bs = 0.35 / sdx.length;
-            offR = clamp(offR * bs, -18, 18); offG = clamp(offG * bs, -18, 18); offB = clamp(offB * bs, -18, 18);
-
-            for (let dy = -patchRad; dy <= patchRad; dy++) {
-              for (let dx = -patchRad; dx <= patchRad; dx++) {
-                const dIdx = (cy + dy) * w + cx + dx;
-                if (!known[dIdx]) {
-                  const s3 = ((bestY + dy) * w + bestX + dx) * 3;
-                  work[dIdx * 3] = clamp(work[s3] + offR, 0, 255);
-                  work[dIdx * 3 + 1] = clamp(work[s3 + 1] + offG, 0, 255);
-                  work[dIdx * 3 + 2] = clamp(work[s3 + 2] + offB, 0, 255);
-                  known[dIdx] = 1;
+        if (maxX >= minX && relaxIters > 0) {
+          const omega = 1.35;
+          for (let iter = 0; iter < relaxIters; iter++) {
+            for (let y = minY; y <= maxY; y++) {
+              const row = y * w;
+              for (let x = minX; x <= maxX; x++) {
+                const idx = row + x;
+                if (mask[idx] === 0) continue;
+                let sr = 0, sg = 0, sb = 0, cnt = 0;
+                if (x > 0) { sr += r0[idx - 1]; sg += g0[idx - 1]; sb += b0[idx - 1]; cnt++; }
+                if (x < w - 1) { sr += r0[idx + 1]; sg += g0[idx + 1]; sb += b0[idx + 1]; cnt++; }
+                if (y > 0) { sr += r0[idx - w]; sg += g0[idx - w]; sb += b0[idx - w]; cnt++; }
+                if (y < h - 1) { sr += r0[idx + w]; sg += g0[idx + w]; sb += b0[idx + w]; cnt++; }
+                if (cnt > 0) {
+                  r0[idx] += omega * (sr / cnt - r0[idx]);
+                  g0[idx] += omega * (sg / cnt - g0[idx]);
+                  b0[idx] += omega * (sb / cnt - b0[idx]);
                 }
               }
             }
           }
         }
 
-        const out = new Uint8ClampedArray(w * h * 4);
-        for (let i = 0; i < w * h; i++) {
-          out[i * 4] = clamp(Math.round(work[i * 3]), 0, 255);
-          out[i * 4 + 1] = clamp(Math.round(work[i * 3 + 1]), 0, 255);
-          out[i * 4 + 2] = clamp(Math.round(work[i * 3 + 2]), 0, 255);
-          out[i * 4 + 3] = 255;
+        const out = new Uint8ClampedArray(n0 * 4);
+        for (let i = 0; i < n0; i++) {
+          const p = i * 4;
+          out[p] = clamp(Math.round(r0[i]), 0, 255);
+          out[p + 1] = clamp(Math.round(g0[i]), 0, 255);
+          out[p + 2] = clamp(Math.round(b0[i]), 0, 255);
+          out[p + 3] = 255;
         }
         return out;
       }
 
-      function pickBestCloneDirection(rgba, cropW, cropH, rx, ry, rw, rh) {
-        const modes = [];
-        const pad = 2;
-        const evalSeam = (mode) => {
+      function estimateBoxBackground(rgba, cropW, cropH, rx, ry, rw, rh, touchesEdge) {
+        const bx0 = clamp(rx, 2, cropW - 3);
+        const by0 = clamp(ry, 2, cropH - 3);
+        const bx1 = clamp(rx + rw - 1, bx0 + 1, cropW - 3);
+        const by1 = clamp(ry + rh - 1, by0 + 1, cropH - 3);
+        const bw = bx1 - bx0 + 1;
+        const bh = by1 - by0 + 1;
+
+        const bgR = new Float32Array(bw * bh);
+        const bgG = new Float32Array(bw * bh);
+        const bgB = new Float32Array(bw * bh);
+
+        const sampleStripX = (xEdge, dir, y) => {
+          let sr = 0, sg = 0, sb = 0, cnt = 0;
+          for (let k = 0; k < 3; k++) {
+            const sx = clamp(xEdge + dir * k, 0, cropW - 1);
+            const p = (y * cropW + sx) * 4;
+            sr += rgba[p]; sg += rgba[p + 1]; sb += rgba[p + 2]; cnt++;
+          }
+          return [sr / cnt, sg / cnt, sb / cnt];
+        };
+
+        const sampleStripY = (yEdge, dir, x) => {
+          let sr = 0, sg = 0, sb = 0, cnt = 0;
+          for (let k = 0; k < 3; k++) {
+            const sy = clamp(yEdge + dir * k, 0, cropH - 1);
+            const p = (sy * cropW + x) * 4;
+            sr += rgba[p]; sg += rgba[p + 1]; sb += rgba[p + 2]; cnt++;
+          }
+          return [sr / cnt, sg / cnt, sb / cnt];
+        };
+
+        const leftR = new Float32Array(bh), leftG = new Float32Array(bh), leftB = new Float32Array(bh);
+        const rightR = new Float32Array(bh), rightG = new Float32Array(bh), rightB = new Float32Array(bh);
+        for (let ly = 0; ly < bh; ly++) {
+          const y = by0 + ly;
+          const [lr, lg, lb] = sampleStripX(bx0 - 1, -1, y);
+          const [rr, rg, rb] = sampleStripX(bx1 + 1, 1, y);
+          leftR[ly] = lr; leftG[ly] = lg; leftB[ly] = lb;
+          rightR[ly] = rr; rightG[ly] = rg; rightB[ly] = rb;
+        }
+
+        const topR = new Float32Array(bw), topG = new Float32Array(bw), topB = new Float32Array(bw);
+        const botR = new Float32Array(bw), botG = new Float32Array(bw), botB = new Float32Array(bw);
+        for (let lx = 0; lx < bw; lx++) {
+          const x = bx0 + lx;
+          const [tr, tg, tb] = sampleStripY(by0 - 1, -1, x);
+          const [br, bg, bb] = sampleStripY(by1 + 1, 1, x);
+          topR[lx] = tr; topG[lx] = tg; topB[lx] = tb;
+          botR[lx] = br; botG[lx] = bg; botB[lx] = bb;
+        }
+
+        for (let ly = 0; ly < bh; ly++) {
+          const wyT = !touchesEdge.top ? 1 / (ly + 1.5) : 0;
+          const wyB = !touchesEdge.bottom ? 1 / (bh - ly + 0.5) : 0;
+          for (let lx = 0; lx < bw; lx++) {
+            const wxL = !touchesEdge.left ? 1 / (lx + 1.5) : 0;
+            const wxR = !touchesEdge.right ? 1 / (bw - lx + 0.5) : 0;
+            const wSum = wxL + wxR + wyT + wyB;
+            const li = ly * bw + lx;
+            if (wSum > 0) {
+              bgR[li] = (leftR[ly] * wxL + rightR[ly] * wxR + topR[lx] * wyT + botR[lx] * wyB) / wSum;
+              bgG[li] = (leftG[ly] * wxL + rightG[ly] * wxR + topG[lx] * wyT + botG[lx] * wyB) / wSum;
+              bgB[li] = (leftB[ly] * wxL + rightB[ly] * wxR + topB[lx] * wyT + botB[lx] * wyB) / wSum;
+            }
+          }
+        }
+
+        return { bx0, by0, bx1, by1, bw, bh, bgR, bgG, bgB };
+      }
+
+      function buildHysteresisLogoMask(rgba, cropW, cropH, rx, ry, rw, rh, opts, touchesEdge) {
+        const total = cropW * cropH;
+        const alpha = new Float32Array(total);
+        const cvMask = new Uint8Array(total);
+        const logoAlpha = new Float32Array(total);
+        const expand = opts.expand;
+        const feather = Math.max(0.5, opts.feather);
+
+        if (opts.maskMode === "smart" && rw >= 16 && rh >= 16) {
+          const bg = estimateBoxBackground(rgba, cropW, cropH, rx, ry, rw, rh, touchesEdge);
+          const { bx0, by0, bx1, by1, bw, bh, bgR, bgG, bgB } = bg;
+
+          const scoreMap = new Float32Array(bw * bh);
+          const colDiffMap = new Float32Array(bw * bh);
+          const rawEstAlpha = new Float32Array(bw * bh);
+          let maxScore = 0, maxCol = 0;
+
+          for (let ly = 0; ly < bh; ly++) {
+            const y = by0 + ly;
+            for (let lx = 0; lx < bw; lx++) {
+              const x = bx0 + lx;
+              const li = ly * bw + lx;
+              const p = (y * cropW + x) * 4;
+              const r = rgba[p], g = rgba[p + 1], b = rgba[p + 2];
+              const br = bgR[li], bgv = bgG[li], bb = bgB[li];
+
+              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+              const bgLum = 0.299 * br + 0.587 * bgv + 0.114 * bb;
+              const dL = lum - bgLum;
+              const sat = Math.max(r, g, b) - Math.min(r, g, b);
+              const whiteness = clamp(1 - sat / 165, 0.18, 1.0);
+
+              const marginX = Math.min(lx, bw - 1 - lx);
+              const marginY = Math.min(ly, bh - 1 - ly);
+              const borderGuard = Math.min(1, Math.min(marginX, marginY) / 3.0);
+
+              const s = Math.max(0, dL) * whiteness * (0.25 + 0.75 * borderGuard);
+              const cDiff = Math.hypot(r - br, g - bgv, b - bb) * (0.25 + 0.75 * borderGuard);
+
+              scoreMap[li] = s;
+              colDiffMap[li] = cDiff;
+              if (s > maxScore) maxScore = s;
+              if (cDiff > maxCol) maxCol = cDiff;
+
+              const denom = Math.max(24, 255 - bgLum);
+              rawEstAlpha[li] = clamp((Math.max(0, dL) / denom) * whiteness, 0, 0.96);
+            }
+          }
+
+          if (maxScore >= 10 || maxCol >= 28) {
+            const useColorFallback = maxScore < 14;
+            const strongThresh = useColorFallback ? Math.max(26, maxCol * 0.45) : Math.max(10, maxScore * 0.25);
+            const weakThresh = useColorFallback ? Math.max(11, maxCol * 0.16) : Math.max(3.2, maxScore * 0.065);
+
+            const connected = new Uint8Array(total);
+            const queue = new Int32Array(bw * bh);
+            let head = 0, tail = 0;
+
+            for (let ly = 1; ly < bh - 1; ly++) {
+              const y = by0 + ly;
+              for (let lx = 1; lx < bw - 1; lx++) {
+                const x = bx0 + lx;
+                const li = ly * bw + lx;
+                const val = useColorFallback ? colDiffMap[li] : scoreMap[li];
+                if (val >= strongThresh) {
+                  const idx = y * cropW + x;
+                  connected[idx] = 1;
+                  queue[tail++] = idx;
+                }
+              }
+            }
+
+            while (head < tail) {
+              const cur = queue[head++];
+              const cx = cur % cropW;
+              const cy = (cur - cx) / cropW;
+
+              for (let dy = -1; dy <= 1; dy++) {
+                const ny = cy + dy;
+                if (ny < by0 || ny > by1) continue;
+                for (let dx = -1; dx <= 1; dx++) {
+                  const nx = cx + dx;
+                  if (nx < bx0 || nx > bx1) continue;
+                  const nIdx = ny * cropW + nx;
+                  if (connected[nIdx]) continue;
+                  const li = (ny - by0) * bw + (nx - bx0);
+                  const val = useColorFallback ? colDiffMap[li] : scoreMap[li];
+                  if (val >= weakThresh) {
+                    connected[nIdx] = 1;
+                    queue[tail++] = nIdx;
+                  }
+                }
+              }
+            }
+
+            const ratio = tail / (bw * bh);
+            if (ratio >= 0.025 && ratio <= 0.88) {
+              const dist = computeDistanceField(connected, cropW, cropH);
+              const solidRad = Math.max(2, expand);
+              const cvRad = solidRad + Math.max(1.5, feather * 0.4);
+
+              for (let y = 0; y < cropH; y++) {
+                for (let x = 0; x < cropW; x++) {
+                  const idx = y * cropW + x;
+                  const d = dist[idx];
+                  if (d <= cvRad) cvMask[idx] = 255;
+                  if (d <= solidRad) {
+                    alpha[idx] = 1.0;
+                  } else if (d < solidRad + feather) {
+                    const t = 1 - (d - solidRad) / feather;
+                    alpha[idx] = t * t * (3 - 2 * t);
+                  }
+
+                  if (d <= solidRad + 2 && x >= bx0 && x <= bx1 && y >= by0 && y <= by1) {
+                    const li = (y - by0) * bw + (x - bx0);
+                    logoAlpha[idx] = rawEstAlpha[li];
+                  }
+                }
+              }
+
+              const smoothAlpha = boxBlurFloat(logoAlpha, cropW, cropH, 1);
+              for (let i = 0; i < total; i++) {
+                logoAlpha[i] = alpha[i] > 0.01 ? smoothAlpha[i] : 0;
+              }
+              return { alpha, cvMask, logoAlpha, usedSmart: true };
+            }
+          }
+        }
+
+        const ex = clamp(rx - expand, 0, cropW - 4);
+        const ey = clamp(ry - expand, 0, cropH - 4);
+        const ex2 = clamp(rx + rw + expand, ex + 4, cropW);
+        const ey2 = clamp(ry + rh + expand, ey + 4, cropH);
+        const ew = ex2 - ex;
+        const eh = ey2 - ey;
+
+        const cx = ex + ew * 0.5;
+        const cy = ey + eh * 0.5;
+        const hx = ew * 0.5;
+        const hy = eh * 0.5;
+        const cr = Math.min(hx, hy) * 0.2;
+        const cvDilate = Math.max(1.5, feather * 0.4);
+
+        const bg = estimateBoxBackground(rgba, cropW, cropH, rx, ry, rw, rh, touchesEdge);
+        const { bx0, by0, bx1, by1, bw, bgR, bgG, bgB } = bg;
+
+        for (let y = 0; y < cropH; y++) {
+          const row = y * cropW;
+          for (let x = 0; x < cropW; x++) {
+            let dx = Math.abs(x + 0.5 - cx) - (hx - cr);
+            let dy = Math.abs(y + 0.5 - cy) - (hy - cr);
+
+            if (touchesEdge.left && x < ex) dx = -cr;
+            if (touchesEdge.right && x >= ex2) dx = -cr;
+            if (touchesEdge.top && y < ey) dy = -cr;
+            if (touchesEdge.bottom && y >= ey2) dy = -cr;
+
+            const dist = Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - cr;
+            const idx = row + x;
+            if (dist <= cvDilate) cvMask[idx] = 255;
+            if (dist <= 0) {
+              alpha[idx] = 1.0;
+            } else if (dist < feather) {
+              const t = 1 - dist / feather;
+              alpha[idx] = t * t * (3 - 2 * t);
+            }
+
+            if (alpha[idx] > 0.01 && x >= bx0 && x <= bx1 && y >= by0 && y <= by1) {
+              const li = (y - by0) * bw + (x - bx0);
+              const p = idx * 4;
+              const lum = 0.299 * rgba[p] + 0.587 * rgba[p + 1] + 0.114 * rgba[p + 2];
+              const bgLum = 0.299 * bgR[li] + 0.587 * bgG[li] + 0.114 * bgB[li];
+              const sat = Math.max(rgba[p], rgba[p + 1], rgba[p + 2]) - Math.min(rgba[p], rgba[p + 1], rgba[p + 2]);
+              const whiteness = clamp(1 - sat / 165, 0.18, 1.0);
+              logoAlpha[idx] = clamp((Math.max(0, lum - bgLum) / Math.max(24, 255 - bgLum)) * whiteness, 0, 0.96);
+            }
+          }
+        }
+        return { alpha, cvMask, logoAlpha, usedSmart: false };
+      }
+
+      function runReverseAlphaHybrid(rgba, cropW, cropH, logoAlpha, cvMask, strengthPct, inpaintBaseRgba) {
+        const strength = strengthPct / 100;
+        const out = new Uint8ClampedArray(rgba);
+
+        for (let i = 0; i < cropW * cropH; i++) {
+          const rawA = logoAlpha[i];
+          if (rawA <= 0.008 && cvMask[i] === 0) continue;
+
+          const p = i * 4;
+          const a = clamp(rawA * strength, 0, 0.88);
+          const inv = Math.max(0.12, 1 - a);
+          const uR = clamp((rgba[p] - a * 255) / inv, 0, 255);
+          const uG = clamp((rgba[p + 1] - a * 255) / inv, 0, 255);
+          const uB = clamp((rgba[p + 2] - a * 255) / inv, 0, 255);
+
+          let opaqueMix = 0;
+          if (a > 0.52) {
+            const t = clamp((a - 0.52) / 0.24, 0, 1);
+            opaqueMix = t * t * (3 - 2 * t);
+          }
+
+          if (cvMask[i] > 0 && rawA < 0.06) {
+            opaqueMix = Math.max(opaqueMix, 0.55);
+          }
+
+          const keepU = 1 - opaqueMix;
+          out[p] = clamp(Math.round(uR * keepU + inpaintBaseRgba[p] * opaqueMix), 0, 255);
+          out[p + 1] = clamp(Math.round(uG * keepU + inpaintBaseRgba[p + 1] * opaqueMix), 0, 255);
+          out[p + 2] = clamp(Math.round(uB * keepU + inpaintBaseRgba[p + 2] * opaqueMix), 0, 255);
+          out[p + 3] = 255;
+        }
+        return out;
+      }
+
+      /* =========================================================================
+       * Image-Specific Reconstruction Engines (OpenCV, Clone Mirror, Blur)
+       * ========================================================================= */
+      function runOpenCvInpaint(cropImageData, cvMask, radius) {
+        const cv = window.cv;
+        const w = cropImageData.width;
+        const h = cropImageData.height;
+
+        let srcRgba = null, srcRgb = null, maskMat = null, dstTelea = null;
+        try {
+          srcRgba = cv.matFromImageData(cropImageData);
+          srcRgb = new cv.Mat();
+          cv.cvtColor(srcRgba, srcRgb, cv.COLOR_RGBA2RGB);
+
+          maskMat = cv.matFromArray(h, w, cv.CV_8UC1, cvMask);
+          dstTelea = new cv.Mat();
+          cv.inpaint(srcRgb, maskMat, dstTelea, radius, cv.INPAINT_TELEA);
+
+          const tData = dstTelea.data;
+          const out = new Uint8ClampedArray(w * h * 4);
+          for (let i = 0; i < w * h; i++) {
+            const p3 = i * 3;
+            const p4 = i * 4;
+            out[p4] = tData[p3];
+            out[p4 + 1] = tData[p3 + 1];
+            out[p4 + 2] = tData[p3 + 2];
+            out[p4 + 3] = 255;
+          }
+          return out;
+        } finally {
+          if (srcRgba) srcRgba.delete();
+          if (srcRgb) srcRgb.delete();
+          if (maskMat) maskMat.delete();
+          if (dstTelea) dstTelea.delete();
+        }
+      }
+
+      function runCloneMirrorBuffer(rgba, cropW, cropH, rx, ry, rw, rh, cvMask, expand) {
+        let mMinX = cropW, mMaxX = -1, mMinY = cropH, mMaxY = -1;
+        for (let y = 0; y < cropH; y++) {
+          for (let x = 0; x < cropW; x++) {
+            if (cvMask[y * cropW + x] > 0) {
+              if (x < mMinX) mMinX = x;
+              if (x > mMaxX) mMaxX = x;
+              if (y < mMinY) mMinY = y;
+              if (y > mMaxY) mMaxY = y;
+            }
+          }
+        }
+        if (mMaxX < mMinX) {
+          mMinX = Math.max(0, rx - expand);
+          mMaxX = Math.min(cropW - 1, rx + rw + expand);
+          mMinY = Math.max(0, ry - expand);
+          mMaxY = Math.min(cropH - 1, ry + rh + expand);
+        }
+
+        const mw = Math.max(8, mMaxX - mMinX + 1);
+        const mh = Math.max(8, mMaxY - mMinY + 1);
+        const pad = 3;
+
+        const evalMode = (mode) => {
           let err = 0, cnt = 0;
-          for (let y = Math.max(0, ry - 2); y < Math.min(cropH, ry + rh + 2); y += 2) {
-            for (let x = Math.max(0, rx - 2); x < Math.min(cropW, rx + rw + 2); x += 2) {
-              if (x >= rx && x < rx + rw && y >= ry && y < ry + rh) continue;
+          for (let y = Math.max(0, mMinY - 3); y <= Math.min(cropH - 1, mMaxY + 3); y += 2) {
+            for (let x = Math.max(0, mMinX - 3); x <= Math.min(cropW - 1, mMaxX + 3); x += 2) {
+              if (cvMask[y * cropW + x] > 0) continue;
               let sx = x, sy = y;
-              if (mode === "mirrorLeft") sx = clamp(Math.round(2 * (rx - pad) - x), 0, Math.max(0, rx - 1));
-              else if (mode === "mirrorTop") sy = clamp(Math.round(2 * (ry - pad) - y), 0, Math.max(0, ry - 1));
-              else if (mode === "shiftLeft") sx = clamp(x - rw - 4, 0, Math.max(0, rx - 1));
-              else if (mode === "shiftTop") sy = clamp(y - rh - 4, 0, Math.max(0, ry - 1));
-              const pA = (y * cropW + x) * 4, pB = (sy * cropW + sx) * 4;
+              if (mode === "mirrorLeft") sx = clamp(2 * (mMinX - pad) - x, 0, Math.max(0, mMinX - 1));
+              else if (mode === "mirrorTop") sy = clamp(2 * (mMinY - pad) - y, 0, Math.max(0, mMinY - 1));
+              else if (mode === "shiftLeft") sx = clamp(x - mw - pad, 0, Math.max(0, mMinX - 1));
+              else if (mode === "shiftTop") sy = clamp(y - mh - pad, 0, Math.max(0, mMinY - 1));
+              const pA = (y * cropW + x) * 4;
+              const pB = (sy * cropW + sx) * 4;
               err += Math.abs(rgba[pA] - rgba[pB]) + Math.abs(rgba[pA + 1] - rgba[pB + 1]) + Math.abs(rgba[pA + 2] - rgba[pB + 2]);
               cnt++;
             }
@@ -3167,61 +2664,623 @@
           return cnt > 0 ? err / cnt : 999;
         };
 
-        if (rx >= Math.max(12, Math.round(rw * 0.6))) modes.push({ mode: "mirrorLeft", score: evalSeam("mirrorLeft") });
-        if (ry >= Math.max(12, Math.round(rh * 0.6))) modes.push({ mode: "mirrorTop", score: evalSeam("mirrorTop") });
-        if (rx >= rw + 6) modes.push({ mode: "shiftLeft", score: evalSeam("shiftLeft") });
-        if (ry >= rh + 6) modes.push({ mode: "shiftTop", score: evalSeam("shiftTop") });
+        const modes = [];
+        if (mMinX >= Math.max(10, Math.round(mw * 0.65))) modes.push({ mode: "mirrorLeft", score: evalMode("mirrorLeft") });
+        if (mMinY >= Math.max(10, Math.round(mh * 0.65))) modes.push({ mode: "mirrorTop", score: evalMode("mirrorTop") });
+        if (mMinX >= mw + pad) modes.push({ mode: "shiftLeft", score: evalMode("shiftLeft") });
+        if (mMinY >= mh + pad) modes.push({ mode: "shiftTop", score: evalMode("shiftTop") });
         modes.sort((a, b) => a.score - b.score);
-        return modes.length > 0 ? modes[0].mode : "mirrorLeft";
-      }
+        const chosen = modes.length > 0 ? modes[0].mode : "mirrorLeft";
 
-      function runCloneMirrorBuffer(rgba, cropW, cropH, rx, ry, rw, rh, cvMask) {
-        const chosen = pickBestCloneDirection(rgba, cropW, cropH, rx, ry, rw, rh);
-        const cloneRgb = new Float32Array(cropW * cropH * 3);
-        const pad = 2;
+        const cloneRgba = new Uint8ClampedArray(cropW * cropH * 4);
+        const diffRgba = new Uint8ClampedArray(cropW * cropH * 4);
 
         for (let y = 0; y < cropH; y++) {
           for (let x = 0; x < cropW; x++) {
             let sx = x, sy = y;
-            if (chosen === "mirrorLeft") sx = clamp(Math.round(2 * (rx - pad) - x), 0, Math.max(0, rx - 1));
-            else if (chosen === "mirrorTop") sy = clamp(Math.round(2 * (ry - pad) - y), 0, Math.max(0, ry - 1));
-            else if (chosen === "shiftLeft") sx = clamp(x - rw - 4, 0, Math.max(0, rx - 1));
-            else sy = clamp(y - rh - 4, 0, Math.max(0, ry - 1));
-            const sp = (sy * cropW + sx) * 4, dp = (y * cropW + x) * 3;
-            cloneRgb[dp] = rgba[sp]; cloneRgb[dp + 1] = rgba[sp + 1]; cloneRgb[dp + 2] = rgba[sp + 2];
+            if (chosen === "mirrorLeft") sx = clamp(2 * (mMinX - pad) - x, 0, Math.max(0, mMinX - 1));
+            else if (chosen === "mirrorTop") sy = clamp(2 * (mMinY - pad) - y, 0, Math.max(0, mMinY - 1));
+            else if (chosen === "shiftLeft") sx = clamp(x - mw - pad, 0, Math.max(0, mMinX - 1));
+            else sy = clamp(y - mh - pad, 0, Math.max(0, mMinY - 1));
+
+            const sp = (sy * cropW + sx) * 4;
+            const dp = (y * cropW + x) * 4;
+            cloneRgba[dp] = rgba[sp];
+            cloneRgba[dp + 1] = rgba[sp + 1];
+            cloneRgba[dp + 2] = rgba[sp + 2];
+            cloneRgba[dp + 3] = 255;
+
+            diffRgba[dp] = clamp(128 + Math.round((rgba[dp] - rgba[sp]) * 0.5), 0, 255);
+            diffRgba[dp + 1] = clamp(128 + Math.round((rgba[dp + 1] - rgba[sp + 1]) * 0.5), 0, 255);
+            diffRgba[dp + 2] = clamp(128 + Math.round((rgba[dp + 2] - rgba[sp + 2]) * 0.5), 0, 255);
+            diffRgba[dp + 3] = 255;
           }
         }
 
-        const diffRgba = new Float32Array(cropW * cropH * 4);
+        const smoothDelta = runPyramidalPushPull(diffRgba, cropW, cropH, cvMask, 10);
+
         for (let i = 0; i < cropW * cropH; i++) {
-          diffRgba[i * 4] = rgba[i * 4] - cloneRgb[i * 3];
-          diffRgba[i * 4 + 1] = rgba[i * 4 + 1] - cloneRgb[i * 3 + 1];
-          diffRgba[i * 4 + 2] = rgba[i * 4 + 2] - cloneRgb[i * 3 + 2];
-          diffRgba[i * 4 + 3] = 255;
+          const p = i * 4;
+          const dR = (smoothDelta[p] - 128) * 2;
+          const dG = (smoothDelta[p + 1] - 128) * 2;
+          const dB = (smoothDelta[p + 2] - 128) * 2;
+          cloneRgba[p] = clamp(Math.round(cloneRgba[p] + dR), 0, 255);
+          cloneRgba[p + 1] = clamp(Math.round(cloneRgba[p + 1] + dG), 0, 255);
+          cloneRgba[p + 2] = clamp(Math.round(cloneRgba[p + 2] + dB), 0, 255);
         }
-        const smoothDelta = harmonicBoundaryFill(diffRgba, cropW, cropH, cvMask, 24);
-        const out = new Uint8ClampedArray(cropW * cropH * 4);
-        for (let i = 0; i < cropW * cropH; i++) {
-          out[i * 4] = clamp(Math.round(cloneRgb[i * 3] + smoothDelta[i * 3]), 0, 255);
-          out[i * 4 + 1] = clamp(Math.round(cloneRgb[i * 3 + 1] + smoothDelta[i * 3 + 1]), 0, 255);
-          out[i * 4 + 2] = clamp(Math.round(cloneRgb[i * 3 + 2] + smoothDelta[i * 3 + 2]), 0, 255);
-          out[i * 4 + 3] = 255;
-        }
-        return out;
+        return cloneRgba;
       }
 
-      function runOpenCvInpaint(cropImageData, cvMask, radius) {
-        const cv = window.cv;
-        const w = cropImageData.width, h = cropImageData.height;
-        let srcRgba = null, srcRgb = null, maskMat = null, dstTelea = null;
-        try {
-          srcRgba = cv.matFromImageData(cropImageData);
-          srcRgb = new cv.Mat();
-          cv.cvtColor(srcRgba, srcRgb, cv.COLOR_RGBA2RGB);
-          maskMat = cv.matFromArray(h, w, cv.CV_8UC1, cvMask);
-          dstTelea = new cv.Mat();
-          cv.inpaint(srcRgb, maskMat, dstTelea, radius, cv.INPAINT_TELEA);
-          const out = new Uint8ClampedArray(w * h * 4);
-          const tData = dstTelea.data;
-          for (let i = 0; i < w * h; i++) {
-            out[i * 4] = tData[i * 3]; out[i * 4 + 1] = tData[i * 3 + 1]; out[i * 4 + 2] = tData[i * 3 + 2]; out[i * 4 + 3] = 2
+      function estimateSurroundGrain(rgba, w, h, alpha) {
+        let sumSq = 0, count = 0;
+        for (let y = 2; y < h - 2; y += 2) {
+          for (let x = 2; x < w - 2; x += 2) {
+            const idx = y * w + x;
+            if (alpha[idx] > 0.01) continue;
+            const p = idx * 4, pR = (idx + 1) * 4, pD = (idx + w) * 4;
+            const l0 = 0.3 * rgba[p] + 0.59 * rgba[p + 1] + 0.11 * rgba[p + 2];
+            const l1 = 0.3 * rgba[pR] + 0.59 * rgba[pR + 1] + 0.11 * rgba[pR + 2];
+            const l2 = 0.3 * rgba[pD] + 0.59 * rgba[pD + 1] + 0.11 * rgba[pD + 2];
+            const lap = l0 - 0.5 * (l1 + l2);
+            sumSq += lap * lap;
+            count++;
+          }
+        }
+        if (count < 16) return 0;
+        return Math.min(7.0, Math.sqrt(sumSq / count) * 0.68);
+      }
+
+      async function removeLogoOnCanvas(sourceCanvas, targetCanvas, box, opts, showMaskTint = false) {
+        const W = sourceCanvas.width;
+        const H = sourceCanvas.height;
+
+        if (targetCanvas.width !== W || targetCanvas.height !== H) {
+          targetCanvas.width = W;
+          targetCanvas.height = H;
+        }
+        const tctx = targetCanvas.getContext("2d", { willReadFrequently: true });
+        tctx.drawImage(sourceCanvas, 0, 0);
+
+        const bx = clamp(Math.round(box.x), 0, W - 4);
+        const by = clamp(Math.round(box.y), 0, H - 4);
+        const bw = clamp(Math.round(box.w), 4, W - bx);
+        const bh = clamp(Math.round(box.h), 4, H - by);
+
+        const marginBase = Math.max(opts.expand + opts.feather + 16, 26);
+        const padLeft = Math.max(68, Math.round(bw * 1.45) + marginBase);
+        const padTop = Math.max(68, Math.round(bh * 1.45) + marginBase);
+        const padRight = Math.max(28, Math.round(bw * 0.45) + marginBase);
+        const padBottom = Math.max(28, Math.round(bh * 0.45) + marginBase);
+
+        const cropX = Math.max(0, bx - padLeft);
+        const cropY = Math.max(0, by - padTop);
+        const cropX2 = Math.min(W, bx + bw + padRight);
+        const cropY2 = Math.min(H, by + bh + padBottom);
+        const cropW = cropX2 - cropX;
+        const cropH = cropY2 - cropY;
+
+        const rx = bx - cropX;
+        const ry = by - cropY;
+
+        const cropImageData = tctx.getImageData(cropX, cropY, cropW, cropH);
+        const origRgba = cropImageData.data;
+
+        const touchesEdge = {
+          left: bx <= 2,
+          top: by <= 2,
+          right: bx + bw >= W - 2,
+          bottom: by + bh >= H - 2
+        };
+
+        const { alpha, cvMask, logoAlpha } = buildHysteresisLogoMask(origRgba, cropW, cropH, rx, ry, bw, bh, opts, touchesEdge);
+        let filledRgba = null;
+
+        if (opts.fillMode === "dealpha") {
+          let coreBase = null;
+          const cvAvailable = state.cvStatus === "ready" && window.cv && typeof window.cv.inpaint === "function";
+          if (cvAvailable) {
+            try { coreBase = runOpenCvInpaint(cropImageData, cvMask, opts.radius); } catch {}
+          }
+          if (!coreBase) {
+            coreBase = runPyramidalPushPull(origRgba, cropW, cropH, cvMask, 12);
+          }
+          filledRgba = runReverseAlphaHybrid(origRgba, cropW, cropH, logoAlpha, cvMask, opts.strength, coreBase);
+        } else if (opts.fillMode === "mirror") {
+          filledRgba = runCloneMirrorBuffer(origRgba, cropW, cropH, rx, ry, bw, bh, cvMask, opts.expand);
+        } else if (opts.fillMode === "blur") {
+          filledRgba = runPyramidalPushPull(origRgba, cropW, cropH, cvMask, 18);
+        } else {
+          const cvAvailable = await ensureOpenCVLoaded();
+          if (cvAvailable && window.cv && typeof window.cv.inpaint === "function") {
+            try {
+              filledRgba = runOpenCvInpaint(cropImageData, cvMask, opts.radius);
+            } catch {
+              filledRgba = runPyramidalPushPull(origRgba, cropW, cropH, cvMask, 12);
+            }
+          } else {
+            filledRgba = runPyramidalPushPull(origRgba, cropW, cropH, cvMask, 12);
+          }
+        }
+
+        const grainSigma = (opts.fillMode === "inpaint" || opts.fillMode === "blur")
+          ? estimateSurroundGrain(origRgba, cropW, cropH, alpha)
+          : 0;
+        let seed = (bx * 73856093) ^ (by * 19349663) ^ (bw * 83492791);
+
+        for (let i = 0; i < cropW * cropH; i++) {
+          const a = alpha[i];
+          if (a <= 0.001) continue;
+          const p4 = i * 4;
+          let fr = filledRgba[p4];
+          let fg = filledRgba[p4 + 1];
+          let fb = filledRgba[p4 + 2];
+
+          if (grainSigma > 0.6 && a > 0.35) {
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            const n = ((seed / 4294967295) - 0.5) * 2 * grainSigma * a;
+            fr += n; fg += n; fb += n;
+          }
+
+          const inv = 1 - a;
+          let outR = clamp(Math.round(origRgba[p4] * inv + fr * a), 0, 255);
+          let outG = clamp(Math.round(origRgba[p4 + 1] * inv + fg * a), 0, 255);
+          let outB = clamp(Math.round(origRgba[p4 + 2] * inv + fb * a), 0, 255);
+
+          if (showMaskTint && a > 0.08) {
+            const tint = 0.42 * a;
+            outR = Math.round(outR * (1 - tint) + 220 * tint);
+            outG = Math.round(outG * (1 - tint) + 38 * tint);
+            outB = Math.round(outB * (1 - tint) + 38 * tint);
+          }
+
+          origRgba[p4] = outR;
+          origRgba[p4 + 1] = outG;
+          origRgba[p4 + 2] = outB;
+        }
+
+        tctx.putImageData(cropImageData, cropX, cropY);
+      }
+
+      /* =========================================================================
+       * Multi-Frame Temporal Video Watermark Analyzer & Motion-Safe Delogo Engine
+       * ========================================================================= */
+      function seekVideoWithTimeout(video, timeSec, timeoutMs = 1200) {
+        return new Promise((resolve) => {
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            video.onseeked = null;
+            clearTimeout(timer);
+            resolve();
+          };
+          const timer = setTimeout(finish, timeoutMs);
+          video.onseeked = finish;
+          try {
+            if (Math.abs(video.currentTime - timeSec) < 0.02) {
+              finish();
+            } else {
+              video.currentTime = timeSec;
+            }
+          } catch {
+            finish();
+          }
+        });
+      }
+
+      async function buildMultiFrameVideoProfile(procVideo, W, H, box, opts, isSingleFramePreview = false) {
+        const bx = clamp(Math.round(box.x), 0, W - 4);
+        const by = clamp(Math.round(box.y), 0, H - 4);
+        const bw = clamp(Math.round(box.w), 4, W - bx);
+        const bh = clamp(Math.round(box.h), 4, H - by);
+
+        const margin = Math.max(opts.expand + opts.feather + 12, 20);
+        const padLeft = opts.fillMode === "mirror" ? Math.max(bw + margin + 8, 52) : margin;
+        const padTop = opts.fillMode === "mirror" ? Math.max(bh + margin + 8, 52) : margin;
+        const padRight = margin;
+        const padBottom = margin;
+
+        const cropX = Math.max(0, bx - padLeft);
+        const cropY = Math.max(0, by - padTop);
+        const cropX2 = Math.min(W, bx + bw + padRight);
+        const cropY2 = Math.min(H, by + bh + padBottom);
+        const cropW = cropX2 - cropX;
+        const cropH = cropY2 - cropY;
+        const rx = bx - cropX;
+        const ry = by - cropY;
+
+        const touchesEdge = {
+          left: bx <= 2,
+          top: by <= 2,
+          right: bx + bw >= W - 2,
+          bottom: by + bh >= H - 2
+        };
+
+        const roiCanvas = document.createElement("canvas");
+        roiCanvas.width = cropW;
+        roiCanvas.height = cropH;
+        const rctx = roiCanvas.getContext("2d", { willReadFrequently: true });
+
+        const duration = procVideo.duration;
+        const canMultiSample = !isSingleFramePreview && Number.isFinite(duration) && duration > 0.35;
+        const sampleTimes = [];
+
+        if (canMultiSample) {
+          const count = 8;
+          for (let i = 0; i < count; i++) {
+            sampleTimes.push(duration * (0.06 + (0.86 * i) / (count - 1)));
+          }
+        } else {
+          sampleTimes.push(procVideo.currentTime || 0);
+        }
+
+        const total = cropW * cropH;
+        const perFrameAlphas = [];
+        const perFrameScores = [];
+
+        for (let s = 0; s < sampleTimes.length; s++) {
+          if (state.cancelRequested) break;
+          if (canMultiSample) {
+            await seekVideoWithTimeout(procVideo, sampleTimes[s], 1100);
+          }
+          rctx.drawImage(procVideo, cropX, cropY, cropW, cropH, 0, 0, cropW, cropH);
+          const rgba = rctx.getImageData(0, 0, cropW, cropH).data;
+
+          const bg = estimateBoxBackground(rgba, cropW, cropH, rx, ry, bw, bh, touchesEdge);
+          const { bx0, by0, bw: bbw, bh: bbh, bgR, bgG, bgB } = bg;
+
+          const fAlpha = new Float32Array(total);
+          const fScore = new Float32Array(total);
+
+          for (let ly = 0; ly < bbh; ly++) {
+            const y = by0 + ly;
+            for (let lx = 0; lx < bbw; lx++) {
+              const x = bx0 + lx;
+              const li = ly * bbw + lx;
+              const idx = y * cropW + x;
+              const p = idx * 4;
+              const r = rgba[p], g = rgba[p + 1], b = rgba[p + 2];
+              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+              const bgLum = 0.299 * bgR[li] + 0.587 * bgG[li] + 0.114 * bgB[li];
+              const dL = Math.max(0, lum - bgLum);
+              const sat = Math.max(r, g, b) - Math.min(r, g, b);
+              const whiteness = clamp(1 - sat / 165, 0.18, 1.0);
+
+              const marginX = Math.min(lx, bbw - 1 - lx);
+              const marginY = Math.min(ly, bbh - 1 - ly);
+              const borderGuard = Math.min(1, Math.min(marginX, marginY) / 3.0);
+
+              fScore[idx] = dL * whiteness * (0.25 + 0.75 * borderGuard);
+              fAlpha[idx] = clamp((dL / Math.max(24, 255 - bgLum)) * whiteness, 0, 0.96);
+            }
+          }
+          perFrameAlphas.push(fAlpha);
+          perFrameScores.push(fScore);
+        }
+
+        if (canMultiSample && !state.cancelRequested) {
+          await seekVideoWithTimeout(procVideo, 0, 1100);
+        }
+        releaseCanvas(roiCanvas);
+
+        const numSamples = perFrameAlphas.length;
+        const staticAlpha = new Float32Array(total);
+        const staticScore = new Float32Array(total);
+        const alphaMask = new Float32Array(total);
+        const cvMask = new Uint8Array(total);
+
+        if (numSamples > 0) {
+          const pickIdx = numSamples === 1 ? 0 : Math.floor(numSamples * 0.3);
+          const bufA = new Float32Array(numSamples);
+          const bufS = new Float32Array(numSamples);
+
+          let maxScore = 0;
+          for (let i = 0; i < total; i++) {
+            for (let k = 0; k < numSamples; k++) {
+              bufA[k] = perFrameAlphas[k][i];
+              bufS[k] = perFrameScores[k][i];
+            }
+            if (numSamples > 1) {
+              bufA.sort();
+              bufS.sort();
+            }
+            staticAlpha[i] = bufA[pickIdx];
+            staticScore[i] = bufS[pickIdx];
+            if (staticScore[i] > maxScore) maxScore = staticScore[i];
+          }
+
+          const expand = opts.expand;
+          const feather = Math.max(0.5, opts.feather);
+
+          if (opts.maskMode === "smart" && maxScore >= 8) {
+            const strongT = Math.max(8.5, maxScore * 0.24);
+            const weakT = Math.max(2.6, maxScore * 0.06);
+            const connected = new Uint8Array(total);
+            const queue = new Int32Array(total);
+            let head = 0, tail = 0;
+
+            for (let y = ry + 1; y < ry + bh - 1; y++) {
+              for (let x = rx + 1; x < rx + bw - 1; x++) {
+                const idx = y * cropW + x;
+                if (staticScore[idx] >= strongT) {
+                  connected[idx] = 1;
+                  queue[tail++] = idx;
+                }
+              }
+            }
+
+            while (head < tail) {
+              const cur = queue[head++];
+              const cx = cur % cropW;
+              const cy = (cur - cx) / cropW;
+              for (let dy = -1; dy <= 1; dy++) {
+                const ny = cy + dy;
+                if (ny < ry || ny >= ry + bh) continue;
+                for (let dx = -1; dx <= 1; dx++) {
+                  const nx = cx + dx;
+                  if (nx < rx || nx >= rx + bw) continue;
+                  const nIdx = ny * cropW + nx;
+                  if (!connected[nIdx] && staticScore[nIdx] >= weakT) {
+                    connected[nIdx] = 1;
+                    queue[tail++] = nIdx;
+                  }
+                }
+              }
+            }
+
+            if (tail >= 10) {
+              const dist = computeDistanceField(connected, cropW, cropH);
+              const solidRad = Math.max(2, expand);
+              const cvRad = solidRad + Math.max(1.5, feather * 0.4);
+              for (let i = 0; i < total; i++) {
+                const d = dist[i];
+                if (d <= cvRad) cvMask[i] = 255;
+                if (d <= solidRad) alphaMask[i] = 1.0;
+                else if (d < solidRad + feather) {
+                  const t = 1 - (d - solidRad) / feather;
+                  alphaMask[i] = t * t * (3 - 2 * t);
+                }
+              }
+            }
+          }
+
+          let activeSum = 0;
+          for (let i = 0; i < total; i++) if (cvMask[i] > 0) activeSum++;
+
+          if (opts.maskMode === "box" || activeSum < 10) {
+            const ex = clamp(rx - expand, 0, cropW - 4);
+            const ey = clamp(ry - expand, 0, cropH - 4);
+            const ex2 = clamp(rx + bw + expand, ex + 4, cropW);
+            const ey2 = clamp(ry + bh + expand, ey + 4, cropH);
+            const ew = ex2 - ex, eh = ey2 - ey;
+            const cx = ex + ew * 0.5, cy = ey + eh * 0.5;
+            const hx = ew * 0.5, hy = eh * 0.5;
+            const cr = Math.min(hx, hy) * 0.2;
+            const cvDilate = Math.max(1.5, feather * 0.4);
+
+            for (let y = 0; y < cropH; y++) {
+              for (let x = 0; x < cropW; x++) {
+                let dx = Math.abs(x + 0.5 - cx) - (hx - cr);
+                let dy = Math.abs(y + 0.5 - cy) - (hy - cr);
+                if (touchesEdge.left && x < ex) dx = -cr;
+                if (touchesEdge.right && x >= ex2) dx = -cr;
+                if (touchesEdge.top && y < ey) dy = -cr;
+                if (touchesEdge.bottom && y >= ey2) dy = -cr;
+                const d = Math.hypot(Math.max(dx, 0), Math.max(dy, 0)) + Math.min(Math.max(dx, dy), 0) - cr;
+                const idx = y * cropW + x;
+                cvMask[idx] = d <= cvDilate ? 255 : 0;
+                if (d <= 0) alphaMask[idx] = 1.0;
+                else if (d < feather) {
+                  const t = 1 - d / feather;
+                  alphaMask[idx] = t * t * (3 - 2 * t);
+                } else {
+                  alphaMask[idx] = 0;
+                }
+              }
+            }
+          }
+
+          const blurredAlpha = boxBlurFloat(staticAlpha, cropW, cropH, 1);
+          for (let i = 0; i < total; i++) {
+            staticAlpha[i] = alphaMask[i] > 0.01 ? blurredAlpha[i] : 0;
+          }
+        }
+
+        return { cropX, cropY, cropW, cropH, rx, ry, bw, bh, alphaMask, cvMask, staticAlpha };
+      }
+
+      function applyVideoDelogoFrame(ctx, profile, opts, showMaskTint = false) {
+        if (!profile) return;
+        const { cropX, cropY, cropW, cropH, rx, ry, bw, bh, alphaMask, cvMask, staticAlpha } = profile;
+
+        const imgData = ctx.getImageData(cropX, cropY, cropW, cropH);
+        const origRgba = imgData.data;
+        let filledRgba = null;
+
+        if (opts.fillMode === "dealpha") {
+          const coreBase = runPyramidalPushPull(origRgba, cropW, cropH, cvMask, 8);
+          filledRgba = runReverseAlphaHybrid(origRgba, cropW, cropH, staticAlpha, cvMask, opts.strength, coreBase);
+        } else if (opts.fillMode === "mirror") {
+          filledRgba = runCloneMirrorBuffer(origRgba, cropW, cropH, rx, ry, bw, bh, cvMask, opts.expand);
+        } else if (opts.fillMode === "blur") {
+          filledRgba = runPyramidalPushPull(origRgba, cropW, cropH, cvMask, 14);
+        } else {
+          filledRgba = runPyramidalPushPull(origRgba, cropW, cropH, cvMask, 8);
+        }
+
+        for (let i = 0; i < cropW * cropH; i++) {
+          const a = alphaMask[i];
+          if (a <= 0.002) continue;
+          const p = i * 4;
+          const inv = 1 - a;
+          let r = Math.round(origRgba[p] * inv + filledRgba[p] * a);
+          let g = Math.round(origRgba[p + 1] * inv + filledRgba[p + 1] * a);
+          let b = Math.round(origRgba[p + 2] * inv + filledRgba[p + 2] * a);
+
+          if (showMaskTint && a > 0.08) {
+            const tint = 0.42 * a;
+            r = Math.round(r * (1 - tint) + 220 * tint);
+            g = Math.round(g * (1 - tint) + 38 * tint);
+            b = Math.round(b * (1 - tint) + 38 * tint);
+          }
+
+          origRgba[p] = r;
+          origRgba[p + 1] = g;
+          origRgba[p + 2] = b;
+        }
+
+        ctx.putImageData(imgData, cropX, cropY);
+      }
+
+      /* =========================================================================
+       * File Loading, Thumbnails & Queue Management
+       * ========================================================================= */
+      function classifyFile(file) {
+        const ext = getFileExtension(file.name);
+        if (file.type.startsWith("image/") || ALLOWED_IMAGE_EXT.includes(ext)) {
+          if (ALLOWED_IMAGE_EXT.includes(ext) || ["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+            return "image";
+          }
+        }
+        if (file.type.startsWith("video/") || ALLOWED_VIDEO_EXT.includes(ext)) {
+          if (ALLOWED_VIDEO_EXT.includes(ext) || ["video/mp4", "video/webm", "video/quicktime"].includes(file.type)) {
+            return "video";
+          }
+        }
+        return null;
+      }
+
+      function createThumbFromSource(sourceEl, srcW, srcH) {
+        const maxW = 240;
+        const scale = Math.min(1, maxW / Math.max(srcW, srcH));
+        const tw = Math.max(1, Math.round(srcW * scale));
+        const th = Math.max(1, Math.round(srcH * scale));
+        const c = document.createElement("canvas");
+        c.width = tw;
+        c.height = th;
+        c.getContext("2d").drawImage(sourceEl, 0, 0, tw, th);
+        const url = c.toDataURL("image/jpeg", 0.78);
+        releaseCanvas(c);
+        return url;
+      }
+
+      function loadImageElement(url) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = () => reject(new Error(UI_TEXT.errLoadImage));
+          img.src = url;
+        });
+      }
+
+      function loadVideoMetadataAndFrame(url) {
+        return new Promise((resolve, reject) => {
+          const v = document.createElement("video");
+          v.muted = true;
+          v.playsInline = true;
+          v.preload = "auto";
+          let settled = false;
+
+          const cleanup = () => {
+            v.onloadeddata = null;
+            v.onseeked = null;
+            v.onerror = null;
+          };
+
+          const timer = setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              cleanup();
+              reject(new Error(UI_TEXT.errLoadVideo));
+            }
+          }, 12000);
+
+          v.onerror = () => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              cleanup();
+              reject(new Error(UI_TEXT.errLoadVideo));
+            }
+          };
+
+          v.onloadeddata = () => {
+            if (settled) return;
+            if (!v.videoWidth || !v.videoHeight) {
+              settled = true;
+              clearTimeout(timer);
+              cleanup();
+              reject(new Error(UI_TEXT.errLoadVideo));
+              return;
+            }
+            const targetTime = Math.min(0.4, Math.max(0, (v.duration || 0) * 0.1));
+            if (targetTime > 0.02 && v.currentTime < targetTime) {
+              v.onseeked = () => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                cleanup();
+                resolve({ video: v, width: v.videoWidth, height: v.videoHeight, duration: v.duration || 0 });
+              };
+              try {
+                v.currentTime = targetTime;
+              } catch {
+                settled = true;
+                clearTimeout(timer);
+                cleanup();
+                resolve({ video: v, width: v.videoWidth, height: v.videoHeight, duration: v.duration || 0 });
+              }
+            } else {
+              settled = true;
+              clearTimeout(timer);
+              cleanup();
+              resolve({ video: v, width: v.videoWidth, height: v.videoHeight, duration: v.duration || 0 });
+            }
+          };
+
+          v.src = url;
+          v.load();
+        });
+      }
+
+      async function addFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (files.length === 0) return;
+
+        let addedCount = 0;
+        let firstNewId = null;
+
+        for (const file of files) {
+          const kind = classifyFile(file);
+          const id = "item_" + (state.idCounter++);
+          const objectUrl = URL.createObjectURL(file);
+
+          const item = {
+            id,
+            file,
+            name: file.name,
+            baseName: getBaseName(file.name),
+            size: file.size,
+            kind: kind || "unknown",
+            width: 0,
+            height: 0,
+            duration: 0,
+            objectUrl,
+            thumbUrl: "",
+            status: "waiting",
+            errorMsg: "",
+            box: null,
+            manualBoxEdited: false,
+            outputBlob: null,
+            outputUrl: null,
+            outputExt: ""
+          };
+
+          if (!kind) {
+            item.status = "error";
+            item.errorMsg = UI_TEXT.errFormat;
+            state.items.push(item);
+            continue;
+          }
+
+          if ((kind === "image" && file.size > MAX
