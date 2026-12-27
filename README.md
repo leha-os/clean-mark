@@ -2,11 +2,11 @@
 
 Remove Gemini logo overlays from your own images and videos, directly in your browser.
 
-![Release](https://img.shields.io/github/v/release/leha-os/leha-cleanmark) ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
+![Release](https://img.shields.io/github/v/release/leha-os/clean-mark) ![License](https://img.shields.io/badge/license-Apache--2.0-blue)
 
-**Use it online:** https://leha.world/leha-cleanmark/
+**Use it online:** https://leha.world/clean-mark/
 
-**Download:** https://github.com/leha-os/leha-cleanmark/releases/latest
+**Download:** https://github.com/leha-os/clean-mark/releases/latest
 
 Current version: **v1.0.0**. See [CHANGELOG.md](CHANGELOG.md).
 
