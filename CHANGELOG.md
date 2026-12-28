@@ -14,3 +14,8 @@ Initial release: batch Gemini logo cleanup for images and videos, local browser 
 
 ### Changed
 - Updated CleanMark.
+
+## [1.0.4] - 2026-12-28
+
+### Changed
+- Updated CleanMark.

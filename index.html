@@ -82,15 +82,22 @@
       min-height: 100vh;
     }
 
-    /* Visually hidden file inputs (Safari/iOS/Desktop safe) */
-    .sr-file-input {
-      position: fixed;
-      top: -9999px;
-      left: -9999px;
-      width: 1px;
-      height: 1px;
+    /* Native direct-click file input overlay (works reliably on all desktop/mobile browsers) */
+    .btn-file-wrap,
+    .drop-zone {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .file-overlay-input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
       opacity: 0;
-      pointer-events: none;
+      cursor: pointer;
+      z-index: 3;
+      font-size: 0;
     }
 
     /* Header */
@@ -1157,10 +1164,6 @@
   </style>
 </head>
 <body>
-  <!-- Detached File Inputs (placed outside dropzone to prevent click-bubbling loop) -->
-  <input id="fileInput" class="sr-file-input" type="file" multiple accept="image/*,video/*,.jpg,.jpeg,.png,.webp,.mp4,.webm,.mov" />
-  <input id="configFileInput" class="sr-file-input" type="file" accept="application/json,.json" />
-
   <!-- Header -->
   <header class="app-header">
     <div class="brand-group">
@@ -1195,11 +1198,12 @@
         <span class="panel-head-sub" id="activeTypeLabel">Chưa chọn file</span>
       </div>
       <div class="panel-body">
-        <!-- Upload Box (native label opens file dialog reliably across all browsers) -->
-        <label id="dropZone" for="fileInput" class="drop-zone" tabindex="0" aria-label="Tải lên ảnh hoặc video">
+        <!-- Upload Box with direct native file input overlay -->
+        <div id="dropZone" class="drop-zone">
+          <input id="fileInput" class="file-overlay-input" type="file" multiple accept="image/*,video/*" aria-label="Kéo thả hoặc bấm để chọn file" />
           <div class="drop-title">Kéo thả hoặc bấm để chọn file</div>
           <div class="drop-sub">JPG/PNG/WEBP/MP4/WEBM/MOV — Hỗ trợ nhiều file</div>
-        </label>
+        </div>
 
         <!-- Detection & Mask Precision -->
         <div class="ctrl-section">
@@ -1231,7 +1235,7 @@
             <button type="button" class="seg-btn" id="fillBlur" data-fill="blur">Blur nhẹ</button>
           </div>
           <div id="fillModeHint" style="font-size:11.5px;color:var(--text-muted);">
-            Khử trực tiếp lớp mờ trắng của logo Gemini: không bóng mờ, vật thể bay ngang video vẫn nguyên vẹn.
+            Khử trực tiếp lớp mờ trắng của logo Gemini: sạch bóng mờ, vật thể bay ngang video vẫn nguyên vẹn.
           </div>
         </div>
 
@@ -1329,7 +1333,10 @@
           </svg>
           <div class="stage-empty-title">Tải ảnh hoặc video Gemini để bắt đầu</div>
           <div class="stage-empty-sub">Khử lớp mờ bán trong suốt kết hợp Inpaint đa hướng chống lem và giữ nguyên vật thể chuyển động qua góc logo.</div>
-          <label for="fileInput" class="btn btn-primary" id="btnEmptyPick" role="button" tabindex="0">Chọn Ảnh/Video</label>
+          <div class="btn btn-primary btn-file-wrap" id="btnEmptyPick">
+            <input id="fileInputEmpty" class="file-overlay-input" type="file" multiple accept="image/*,video/*" aria-label="Chọn Ảnh/Video" />
+            <span>Chọn Ảnh/Video</span>
+          </div>
         </div>
 
         <div id="stageMediaWrap" class="stage-media-wrap">
@@ -1402,7 +1409,7 @@
 
   <!-- Footer -->
   <footer class="app-footer">
-    <div class="footer-brand"><strong>LEHA CleanMark</strong> &middot; by LEHA &middot; Copyright &copy; 2026 Le Ha &middot; Apache License 2.0</div>
+    <div class="footer-brand"><strong>LEHA CleanMark v3.1</strong> &middot; by LEHA &middot; Copyright &copy; 2026 Le Ha &middot; Apache License 2.0</div>
     <div>100% Client-Side &middot; Không tải tệp lên máy chủ</div>
   </footer>
 
@@ -1422,7 +1429,7 @@
             <line x1="17" y1="47" x2="47" y2="17" stroke="#F5F5F3" stroke-width="2.5" stroke-linecap="round" />
           </svg>
           <div>
-            <div style="font-size:14px;font-weight:700;color:var(--text-primary);">LEHA CleanMark</div>
+            <div style="font-size:14px;font-weight:700;color:var(--text-primary);">LEHA CleanMark v3.1</div>
             <div style="font-size:12px;color:var(--text-muted);">by LEHA</div>
           </div>
         </div>
@@ -1447,7 +1454,10 @@
         <p>Các thông số xử lý được tự động lưu trên trình duyệt. Bạn có thể xuất tệp JSON để sao lưu hoặc nhập lại bất kỳ lúc nào.</p>
         <div class="action-row">
           <button type="button" class="btn btn-primary" id="btnExportConfig">Xuất cấu hình JSON</button>
-          <label for="configFileInput" class="btn" id="btnImportConfig" role="button" tabindex="0">Nhập cấu hình JSON</label>
+          <div class="btn btn-file-wrap" id="btnImportConfig">
+            <input id="configFileInput" class="file-overlay-input" type="file" accept=".json,application/json" aria-label="Nhập cấu hình JSON" />
+            <span>Nhập cấu hình JSON</span>
+          </div>
         </div>
       </div>
     </div>
@@ -1508,15 +1518,15 @@
        * Application State
        * ========================================================================= */
       const defaultSettings = {
-        mode: "auto",         // "auto" | "manual"
-        maskMode: "smart",    // "smart" | "box"
-        fillMode: "dealpha",  // "dealpha" | "inpaint" | "mirror" | "blur"
+        mode: "auto",
+        maskMode: "smart",
+        fillMode: "dealpha",
         expand: 5,
         feather: 4,
         radius: 6,
         strength: 110,
-        exportFormat: "png",  // "png" | "jpg"
-        theme: "light"        // "light" | "dark"
+        exportFormat: "png",
+        theme: "light"
       };
 
       const state = {
@@ -1554,6 +1564,7 @@
         activeTypeLabel: document.getElementById("activeTypeLabel"),
         dropZone: document.getElementById("dropZone"),
         fileInput: document.getElementById("fileInput"),
+        fileInputEmpty: document.getElementById("fileInputEmpty"),
         btnEmptyPick: document.getElementById("btnEmptyPick"),
 
         detectBadge: document.getElementById("detectBadge"),
@@ -3283,4 +3294,1488 @@
             continue;
           }
 
-          if ((kind === "image" && file.size > MAX
+          if ((kind === "image" && file.size > MAX_IMAGE_BYTES) || (kind === "video" && file.size > MAX_VIDEO_BYTES)) {
+            item.status = "error";
+            item.errorMsg = UI_TEXT.errTooLarge;
+            state.items.push(item);
+            continue;
+          }
+
+          state.items.push(item);
+          addedCount++;
+          if (!firstNewId) firstNewId = id;
+
+          try {
+            if (kind === "image") {
+              const img = await loadImageElement(objectUrl);
+              item.width = img.naturalWidth;
+              item.height = img.naturalHeight;
+              item.thumbUrl = createThumbFromSource(img, item.width, item.height);
+
+              const tempCanvas = document.createElement("canvas");
+              tempCanvas.width = item.width;
+              tempCanvas.height = item.height;
+              tempCanvas.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0);
+              item.box = detectGeminiLogo(tempCanvas);
+              releaseCanvas(tempCanvas);
+            } else {
+              const meta = await loadVideoMetadataAndFrame(objectUrl);
+              item.width = meta.width;
+              item.height = meta.height;
+              item.duration = meta.duration;
+              item.thumbUrl = createThumbFromSource(meta.video, item.width, item.height);
+
+              const tempCanvas = document.createElement("canvas");
+              tempCanvas.width = item.width;
+              tempCanvas.height = item.height;
+              tempCanvas.getContext("2d", { willReadFrequently: true }).drawImage(meta.video, 0, 0, item.width, item.height);
+              item.box = detectGeminiLogo(tempCanvas);
+              releaseCanvas(tempCanvas);
+              meta.video.src = "";
+            }
+          } catch (err) {
+            item.status = "error";
+            item.errorMsg = err && err.message ? err.message : UI_TEXT.errProcess;
+          }
+        }
+
+        renderQueue();
+        if (!state.selectedId && firstNewId) {
+          await selectItem(firstNewId);
+        } else if (state.selectedId) {
+          updateActionButtons();
+        }
+
+        if (addedCount > 0) {
+          showToast(`${UI_TEXT.toastAdded} (${addedCount})`, "ok");
+          if (state.items.some((i) => i.kind === "image")) {
+            ensureOpenCVLoaded();
+          }
+        }
+      }
+
+      function revokeItemMemory(item) {
+        if (item.objectUrl) {
+          URL.revokeObjectURL(item.objectUrl);
+          item.objectUrl = null;
+        }
+        if (item.outputUrl) {
+          URL.revokeObjectURL(item.outputUrl);
+          item.outputUrl = null;
+        }
+        item.outputBlob = null;
+      }
+
+      function removeItem(id) {
+        if (state.isBusy) return;
+        const idx = state.items.findIndex((it) => it.id === id);
+        if (idx < 0) return;
+        const [removed] = state.items.splice(idx, 1);
+        revokeItemMemory(removed);
+
+        if (state.activeImageSourceId === id) {
+          releaseCanvas(state.activeImageSourceCanvas);
+          state.activeImageSourceCanvas = null;
+          state.activeImageSourceId = null;
+        }
+
+        if (state.selectedId === id) {
+          const next = state.items[idx] || state.items[idx - 1] || null;
+          state.selectedId = null;
+          if (next) selectItem(next.id);
+          else clearPreviewStage();
+        }
+        renderQueue();
+        updateActionButtons();
+      }
+
+      function clearAllItems() {
+        if (state.isBusy) return;
+        for (const item of state.items) revokeItemMemory(item);
+        state.items = [];
+        state.selectedId = null;
+        releaseCanvas(state.activeImageSourceCanvas);
+        state.activeImageSourceCanvas = null;
+        state.activeImageSourceId = null;
+        clearPreviewStage();
+        renderQueue();
+        updateActionButtons();
+        showToast(UI_TEXT.toastCleared);
+      }
+
+      /* =========================================================================
+       * Preview Stage, Zoom, Compare, Mask Tint & Video Test Frame
+       * ========================================================================= */
+      function clearPreviewStage() {
+        state.videoTestFrameActive = false;
+        dom.stageEmpty.style.display = "block";
+        dom.stageMediaWrap.classList.remove("visible");
+        dom.logoBoxOverlay.classList.add("hidden");
+        dom.videoBar.classList.remove("visible");
+        dom.previewVideo.pause();
+        dom.previewVideo.src = "";
+        dom.previewVideo.style.display = "none";
+        releaseCanvas(dom.previewBeforeCanvas);
+        releaseCanvas(dom.previewAfterCanvas);
+        dom.previewFileName.textContent = "Chưa có tệp nào được chọn";
+        dom.previewMeta.textContent = "";
+        dom.activeTypeLabel.textContent = "Chưa chọn file";
+        setBoxInputsEnabled(false);
+        updateCompareUi();
+      }
+
+      function exitVideoTestFrame() {
+        if (!state.videoTestFrameActive) return;
+        state.videoTestFrameActive = false;
+        dom.btnVideoTestFrame.classList.remove("btn-primary");
+        dom.btnVideoTestFrame.textContent = "Xem thử xóa logo";
+        dom.previewBeforeCanvas.style.display = "none";
+        dom.previewAfterCanvas.style.display = "none";
+        state.compareEnabled = false;
+        updateCompareUi();
+      }
+
+      async function renderVideoTestFrame() {
+        const item = getSelectedItem();
+        if (!item || item.kind !== "video" || !item.width || !item.height) return;
+        if (dom.previewVideo.readyState < 2) {
+          showToast("Video đang tải khung hình, thử lại sau 1 giây");
+          return;
+        }
+
+        dom.previewVideo.pause();
+        const W = item.width;
+        const H = item.height;
+
+        dom.previewBeforeCanvas.width = W;
+        dom.previewBeforeCanvas.height = H;
+        dom.previewBeforeCanvas.getContext("2d").drawImage(dom.previewVideo, 0, 0, W, H);
+
+        dom.previewAfterCanvas.width = W;
+        dom.previewAfterCanvas.height = H;
+        const actx = dom.previewAfterCanvas.getContext("2d", { willReadFrequently: true });
+        actx.drawImage(dom.previewVideo, 0, 0, W, H);
+
+        const profile = await buildMultiFrameVideoProfile(dom.previewVideo, W, H, item.box, state.settings, true);
+        applyVideoDelogoFrame(actx, profile, state.settings, state.showMaskOverlay);
+
+        dom.previewBeforeCanvas.style.display = "block";
+        dom.previewAfterCanvas.style.display = "block";
+        state.videoTestFrameActive = true;
+        dom.btnVideoTestFrame.classList.add("btn-primary");
+        dom.btnVideoTestFrame.textContent = "Quay lại phát video";
+        updateCompareUi();
+      }
+
+      async function selectItem(id) {
+        const item = state.items.find((it) => it.id === id);
+        if (!item) return;
+
+        state.selectedId = id;
+        state.showingVideoResult = false;
+        exitVideoTestFrame();
+        renderQueue();
+
+        dom.previewFileName.textContent = item.name;
+        const dimStr = item.width && item.height ? `${item.width}x${item.height}` : "—";
+        dom.previewMeta.textContent = `${dimStr} · ${formatBytes(item.size)}`;
+        dom.activeTypeLabel.textContent = item.kind === "image" ? "Ảnh" : item.kind === "video" ? "Video" : "Lỗi tệp";
+
+        if (item.status === "error" || !item.width || !item.height) {
+          dom.stageEmpty.style.display = "block";
+          dom.stageMediaWrap.classList.remove("visible");
+          setBoxInputsEnabled(false);
+          updateActionButtons();
+          return;
+        }
+
+        dom.stageEmpty.style.display = "none";
+        dom.stageMediaWrap.classList.add("visible");
+
+        if (!item.box) item.box = getDefaultGeminiBox(item.width, item.height);
+
+        syncBoxSlidersToItem(item);
+        setBoxInputsEnabled(true);
+
+        if (item.kind === "image") {
+          dom.previewVideo.pause();
+          dom.previewVideo.style.display = "none";
+          dom.videoBar.classList.remove("visible");
+          dom.previewBeforeCanvas.style.display = "block";
+          dom.previewAfterCanvas.style.display = "block";
+
+          try {
+            const img = await loadImageElement(item.objectUrl);
+            if (state.selectedId !== item.id) return;
+
+            releaseCanvas(state.activeImageSourceCanvas);
+            const srcCanvas = document.createElement("canvas");
+            srcCanvas.width = item.width;
+            srcCanvas.height = item.height;
+            srcCanvas.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0);
+            state.activeImageSourceCanvas = srcCanvas;
+            state.activeImageSourceId = item.id;
+
+            dom.previewBeforeCanvas.width = item.width;
+            dom.previewBeforeCanvas.height = item.height;
+            dom.previewBeforeCanvas.getContext("2d").drawImage(srcCanvas, 0, 0);
+
+            updateStageDimensions(item.width, item.height);
+            updateOverlayBoxPosition(item);
+
+            await renderRealtimeImagePreview(item);
+          } catch {
+            item.status = "error";
+            item.errorMsg = UI_TEXT.errLoadImage;
+            renderQueue();
+          }
+        } else if (item.kind === "video") {
+          releaseCanvas(state.activeImageSourceCanvas);
+          state.activeImageSourceCanvas = null;
+          state.activeImageSourceId = null;
+
+          dom.previewBeforeCanvas.style.display = "none";
+          dom.previewAfterCanvas.style.display = "none";
+          dom.previewVideo.style.display = "block";
+          dom.videoBar.classList.add("visible");
+          state.compareEnabled = false;
+          updateCompareUi();
+
+          dom.previewVideo.src = item.outputUrl && state.showingVideoResult ? item.outputUrl : item.objectUrl;
+          dom.btnToggleVideoResult.style.display = item.outputUrl ? "inline-flex" : "none";
+          dom.videoInfoText.textContent = item.outputUrl
+            ? "Đã có bản video xóa logo — có thể chuyển xem gốc/đã xóa."
+            : "Video gốc — đặt khung vàng bọc kín logo (bấm Xem thử xóa logo để kiểm tra tại bất kỳ giây nào).";
+
+          updateStageDimensions(item.width, item.height);
+          updateOverlayBoxPosition(item);
+        }
+
+        updateActionButtons();
+      }
+
+      function updateStageDimensions(naturalW, naturalH) {
+        const vpRect = dom.stageViewport.getBoundingClientRect();
+        const availW = Math.max(200, vpRect.width - 28);
+        const availH = Math.max(200, vpRect.height - 28);
+
+        let dispW, dispH;
+        if (state.zoom === "fit") {
+          const ratio = Math.min(availW / naturalW, availH / naturalH, 1);
+          dispW = Math.max(120, Math.round(naturalW * ratio));
+          dispH = Math.max(120, Math.round(naturalH * ratio));
+        } else {
+          dispW = Math.max(80, Math.round(naturalW * state.zoom));
+          dispH = Math.max(80, Math.round(naturalH * state.zoom));
+        }
+
+        dom.stageMediaWrap.style.width = dispW + "px";
+        dom.stageMediaWrap.style.height = dispH + "px";
+      }
+
+      function updateOverlayBoxPosition(item) {
+        if (!item || !item.box || !item.width || !item.height) {
+          dom.logoBoxOverlay.classList.add("hidden");
+          return;
+        }
+        if (state.holdingOriginal || (item.kind === "video" && state.showingVideoResult)) {
+          dom.logoBoxOverlay.classList.add("hidden");
+          return;
+        }
+
+        const { x, y, w, h } = item.box;
+        dom.logoBoxOverlay.classList.remove("hidden");
+        dom.logoBoxOverlay.style.left = (x / item.width * 100) + "%";
+        dom.logoBoxOverlay.style.top = (y / item.height * 100) + "%";
+        dom.logoBoxOverlay.style.width = (w / item.width * 100) + "%";
+        dom.logoBoxOverlay.style.height = (h / item.height * 100) + "%";
+        dom.logoBoxTag.textContent = `${w}x${h}`;
+      }
+
+      function syncBoxSlidersToItem(item) {
+        if (!item || !item.box) return;
+        const { x, y, w, h } = item.box;
+        dom.inputX.max = Math.max(0, item.width - 16);
+        dom.inputY.max = Math.max(0, item.height - 16);
+        dom.inputW.max = Math.min(item.width, Math.max(160, Math.round(item.width * 0.45)));
+        dom.inputH.max = Math.min(item.height, Math.max(160, Math.round(item.height * 0.45)));
+
+        dom.inputX.value = x;
+        dom.inputY.value = y;
+        dom.inputW.value = w;
+        dom.inputH.value = h;
+
+        dom.valX.textContent = x;
+        dom.valY.textContent = y;
+        dom.valW.textContent = w;
+        dom.valH.textContent = h;
+      }
+
+      function setBoxInputsEnabled(enabled) {
+        dom.inputX.disabled = !enabled;
+        dom.inputY.disabled = !enabled;
+        dom.inputW.disabled = !enabled;
+        dom.inputH.disabled = !enabled;
+        dom.btnRedetect.disabled = !enabled;
+        dom.btnResetBox.disabled = !enabled;
+      }
+
+      function updateCompareUi() {
+        const item = getSelectedItem();
+        const canCompare = Boolean(
+          item && item.width > 0 && (item.kind === "image" || (item.kind === "video" && state.videoTestFrameActive))
+        );
+
+        dom.btnShowMask.disabled = !canCompare;
+        dom.btnShowMask.classList.toggle("btn-danger", Boolean(canCompare && state.showMaskOverlay));
+        dom.btnCompareToggle.disabled = !canCompare;
+        dom.btnHoldOriginal.disabled = !canCompare;
+        dom.btnCompareToggle.classList.toggle("btn-primary", Boolean(canCompare && state.compareEnabled));
+
+        if (!canCompare) {
+          dom.compareDivider.classList.remove("active");
+          dom.labelBefore.classList.remove("active");
+          dom.labelAfter.classList.remove("active");
+          dom.previewBeforeCanvas.style.clipPath = "inset(0 100% 0 0)";
+          return;
+        }
+
+        if (state.holdingOriginal) {
+          dom.previewBeforeCanvas.style.clipPath = "inset(0 0 0 0)";
+          dom.compareDivider.classList.remove("active");
+          dom.labelBefore.classList.add("active");
+          dom.labelAfter.classList.remove("active");
+          return;
+        }
+
+        if (state.compareEnabled) {
+          const rightInset = (100 - state.compareSplit).toFixed(2) + "%";
+          dom.previewBeforeCanvas.style.clipPath = `inset(0 ${rightInset} 0 0)`;
+          dom.compareDivider.style.left = state.compareSplit + "%";
+          dom.compareDivider.classList.add("active");
+          dom.labelBefore.classList.add("active");
+          dom.labelAfter.classList.add("active");
+        } else {
+          dom.previewBeforeCanvas.style.clipPath = "inset(0 100% 0 0)";
+          dom.compareDivider.classList.remove("active");
+          dom.labelBefore.classList.remove("active");
+          dom.labelAfter.classList.remove("active");
+        }
+      }
+
+      function scheduleRealtimePreview() {
+        const item = getSelectedItem();
+        if (!item) return;
+        clearTimeout(state.previewDebounceTimer);
+        state.previewDebounceTimer = setTimeout(() => {
+          if (item.kind === "image" && state.activeImageSourceCanvas) {
+            renderRealtimeImagePreview(item);
+          } else if (item.kind === "video" && state.videoTestFrameActive) {
+            renderVideoTestFrame();
+          }
+        }, 65);
+      }
+
+      async function renderRealtimeImagePreview(item) {
+        if (!item || item.kind !== "image" || !state.activeImageSourceCanvas || state.activeImageSourceId !== item.id) {
+          return;
+        }
+        await removeLogoOnCanvas(state.activeImageSourceCanvas, dom.previewAfterCanvas, item.box, state.settings, state.showMaskOverlay);
+        updateCompareUi();
+      }
+
+      /* =========================================================================
+       * Pointer Drag & Resize for Logo Box + Compare Divider (Mouse & Touch)
+       * ========================================================================= */
+      function initBoxInteractions() {
+        let dragState = null;
+
+        dom.logoBoxOverlay.addEventListener("pointerdown", (e) => {
+          const item = getSelectedItem();
+          if (!item || !item.box || state.isBusy) return;
+
+          e.preventDefault();
+          e.stopPropagation();
+
+          const handle = e.target.closest(".resize-handle");
+          const dir = handle ? handle.dataset.dir : "move";
+          const rect = dom.stageMediaWrap.getBoundingClientRect();
+
+          dragState = {
+            pointerId: e.pointerId,
+            dir,
+            startX: e.clientX,
+            startY: e.clientY,
+            startBox: { ...item.box },
+            scaleX: item.width / rect.width,
+            scaleY: item.height / rect.height
+          };
+
+          dom.logoBoxOverlay.setPointerCapture(e.pointerId);
+          setDetectionMode("manual", false);
+        });
+
+        dom.logoBoxOverlay.addEventListener("pointermove", (e) => {
+          if (!dragState || e.pointerId !== dragState.pointerId) return;
+          const item = getSelectedItem();
+          if (!item || !item.box) return;
+
+          const dx = Math.round((e.clientX - dragState.startX) * dragState.scaleX);
+          const dy = Math.round((e.clientY - dragState.startY) * dragState.scaleY);
+          const sb = dragState.startBox;
+          const minSize = 16;
+
+          let nx = sb.x, ny = sb.y, nw = sb.w, nh = sb.h;
+
+          if (dragState.dir === "move") {
+            nx = clamp(sb.x + dx, 0, item.width - sb.w);
+            ny = clamp(sb.y + dy, 0, item.height - sb.h);
+          } else {
+            if (dragState.dir.includes("e")) nw = clamp(sb.w + dx, minSize, item.width - sb.x);
+            if (dragState.dir.includes("s")) nh = clamp(sb.h + dy, minSize, item.height - sb.y);
+            if (dragState.dir.includes("w")) {
+              const maxLeft = sb.x + sb.w - minSize;
+              nx = clamp(sb.x + dx, 0, maxLeft);
+              nw = sb.x + sb.w - nx;
+            }
+            if (dragState.dir.includes("n")) {
+              const maxTop = sb.y + sb.h - minSize;
+              ny = clamp(sb.y + dy, 0, maxTop);
+              nh = sb.y + sb.h - ny;
+            }
+          }
+
+          item.box = { x: Math.round(nx), y: Math.round(ny), w: Math.round(nw), h: Math.round(nh), detected: false };
+          item.manualBoxEdited = true;
+
+          syncBoxSlidersToItem(item);
+          updateOverlayBoxPosition(item);
+          scheduleRealtimePreview();
+        });
+
+        const endDrag = (e) => {
+          if (!dragState || e.pointerId !== dragState.pointerId) return;
+          try { dom.logoBoxOverlay.releasePointerCapture(e.pointerId); } catch {}
+          dragState = null;
+        };
+
+        dom.logoBoxOverlay.addEventListener("pointerup", endDrag);
+        dom.logoBoxOverlay.addEventListener("pointercancel", endDrag);
+
+        let compareDragging = false;
+        const moveCompare = (clientX) => {
+          const rect = dom.stageMediaWrap.getBoundingClientRect();
+          if (rect.width <= 0) return;
+          state.compareSplit = clamp(((clientX - rect.left) / rect.width) * 100, 0, 100);
+          updateCompareUi();
+        };
+
+        dom.compareDivider.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          compareDragging = true;
+          dom.compareDivider.setPointerCapture(e.pointerId);
+          moveCompare(e.clientX);
+        });
+
+        dom.compareDivider.addEventListener("pointermove", (e) => {
+          if (!compareDragging) return;
+          moveCompare(e.clientX);
+        });
+
+        const endCompare = (e) => {
+          if (!compareDragging) return;
+          compareDragging = false;
+          try { dom.compareDivider.releasePointerCapture(e.pointerId); } catch {}
+        };
+        dom.compareDivider.addEventListener("pointerup", endCompare);
+        dom.compareDivider.addEventListener("pointercancel", endCompare);
+      }
+
+      /* =========================================================================
+       * Image & Video Export Processing Pipelines
+       * ========================================================================= */
+      function setItemProgress(visible, label, pct) {
+        dom.progressBarWrap.classList.toggle("visible", visible);
+        if (visible) {
+          dom.progressLabel.textContent = label;
+          const p = clamp(Math.round(pct), 0, 100);
+          dom.progressPct.textContent = p + "%";
+          dom.progressFill.style.width = p + "%";
+        }
+      }
+
+      function setBatchProgress(visible, current, total) {
+        dom.batchProgressWrap.classList.toggle("visible", visible);
+        if (visible && total > 0) {
+          const pct = Math.round((current / total) * 100);
+          dom.batchProgressText.textContent = `Tiến trình hàng loạt: ${current}/${total}`;
+          dom.batchProgressPct.textContent = pct + "%";
+          dom.batchProgressFill.style.width = pct + "%";
+        }
+      }
+
+      function canvasToBlobAsync(canvas, mime, quality) {
+        return new Promise((resolve, reject) => {
+          canvas.toBlob((blob) => {
+            if (blob) resolve(blob);
+            else reject(new Error("Canvas encoding failed"));
+          }, mime, quality);
+        });
+      }
+
+      async function processImageItem(item, referenceManualBox) {
+        item.status = "processing";
+        item.errorMsg = "";
+        renderQueue();
+        setItemProgress(true, `Đang xóa logo ảnh: ${item.name}`, 15);
+
+        let srcCanvas = null;
+        let outCanvas = null;
+
+        try {
+          const img = await loadImageElement(item.objectUrl);
+          item.width = img.naturalWidth;
+          item.height = img.naturalHeight;
+
+          srcCanvas = document.createElement("canvas");
+          srcCanvas.width = item.width;
+          srcCanvas.height = item.height;
+          srcCanvas.getContext("2d", { willReadFrequently: true }).drawImage(img, 0, 0);
+
+          setItemProgress(true, `Đang phân tích vùng logo: ${item.name}`, 35);
+
+          if (state.settings.mode === "auto" && !item.manualBoxEdited) {
+            item.box = detectGeminiLogo(srcCanvas);
+          } else if (referenceManualBox && !item.manualBoxEdited) {
+            item.box = {
+              x: clamp(Math.round(referenceManualBox.nx * item.width), 0, item.width - 16),
+              y: clamp(Math.round(referenceManualBox.ny * item.height), 0, item.height - 16),
+              w: clamp(Math.round(referenceManualBox.nw * item.width), 16, item.width),
+              h: clamp(Math.round(referenceManualBox.nh * item.height), 16, item.height),
+              detected: false
+            };
+          } else if (!item.box) {
+            item.box = getDefaultGeminiBox(item.width, item.height);
+          }
+
+          setItemProgress(true, `Đang tái tạo nền: ${item.name}`, 60);
+
+          outCanvas = document.createElement("canvas");
+          await removeLogoOnCanvas(srcCanvas, outCanvas, item.box, state.settings, false);
+
+          if (state.cancelRequested) {
+            item.status = "waiting";
+            return false;
+          }
+
+          setItemProgress(true, `Đang xuất tệp gốc: ${item.name}`, 85);
+
+          const isJpg = state.settings.exportFormat === "jpg";
+          const mime = isJpg ? "image/jpeg" : "image/png";
+          const ext = isJpg ? "jpg" : "png";
+          const blob = await canvasToBlobAsync(outCanvas, mime, isJpg ? 0.98 : undefined);
+
+          if (item.outputUrl) URL.revokeObjectURL(item.outputUrl);
+          item.outputBlob = blob;
+          item.outputUrl = URL.createObjectURL(blob);
+          item.outputExt = ext;
+          item.status = "done";
+
+          if (state.selectedId === item.id) {
+            dom.previewAfterCanvas.width = item.width;
+            dom.previewAfterCanvas.height = item.height;
+            dom.previewAfterCanvas.getContext("2d").drawImage(outCanvas, 0, 0);
+            syncBoxSlidersToItem(item);
+            updateOverlayBoxPosition(item);
+            updateCompareUi();
+          }
+
+          setItemProgress(true, `Hoàn tất: ${item.name}`, 100);
+          return true;
+        } catch (err) {
+          item.status = "error";
+          item.errorMsg = err && err.message ? err.message : UI_TEXT.errProcess;
+          return false;
+        } finally {
+          releaseCanvas(srcCanvas);
+          releaseCanvas(outCanvas);
+          renderQueue();
+        }
+      }
+
+      function selectBestVideoMimeType() {
+        const candidates = [
+          { mime: "video/mp4;codecs=avc1.640028,mp4a.40.2", ext: "mp4" },
+          { mime: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", ext: "mp4" },
+          { mime: "video/mp4", ext: "mp4" },
+          { mime: "video/webm;codecs=vp9,opus", ext: "webm" },
+          { mime: "video/webm;codecs=vp8,opus", ext: "webm" },
+          { mime: "video/webm", ext: "webm" }
+        ];
+        if (typeof MediaRecorder === "undefined") return null;
+        for (const c of candidates) {
+          if (MediaRecorder.isTypeSupported(c.mime)) return c;
+        }
+        return { mime: "", ext: "webm" };
+      }
+
+      async function processVideoItem(item, referenceManualBox) {
+        const formatChoice = selectBestVideoMimeType();
+        if (!formatChoice) {
+          item.status = "error";
+          item.errorMsg = "Trình duyệt không hỗ trợ MediaRecorder";
+          renderQueue();
+          return false;
+        }
+
+        item.status = "processing";
+        item.errorMsg = "";
+        renderQueue();
+        setItemProgress(true, `Đang phân tích đa khung hình: ${item.name}`, 2);
+
+        return new Promise((resolve) => {
+          const procVideo = document.createElement("video");
+          procVideo.src = item.objectUrl;
+          procVideo.playsInline = true;
+          procVideo.muted = false;
+          procVideo.volume = 1.0;
+          procVideo.preload = "auto";
+
+          const canvas = document.createElement("canvas");
+          let ctx = null;
+          let audioCtx = null;
+          let recorder = null;
+          let canvasStream = null;
+          let combinedStream = null;
+          let rafId = null;
+          let vfcId = null;
+          let finished = false;
+          let delogoProfile = null;
+          const chunks = [];
+
+          const cleanupAll = () => {
+            if (rafId !== null) cancelAnimationFrame(rafId);
+            if (vfcId !== null && typeof procVideo.cancelVideoFrameCallback === "function") {
+              try { procVideo.cancelVideoFrameCallback(vfcId); } catch {}
+            }
+            try { procVideo.pause(); } catch {}
+            procVideo.removeAttribute("src");
+            procVideo.load();
+            if (canvasStream) canvasStream.getTracks().forEach((t) => t.stop());
+            if (combinedStream) combinedStream.getTracks().forEach((t) => t.stop());
+            if (audioCtx) { try { audioCtx.close(); } catch {} }
+            releaseCanvas(canvas);
+            state.activeCancelFn = null;
+          };
+
+          const abortJob = () => {
+            if (finished) return;
+            finished = true;
+            if (recorder && recorder.state !== "inactive") {
+              try { recorder.stop(); } catch {}
+            }
+            cleanupAll();
+            item.status = "waiting";
+            renderQueue();
+            resolve(false);
+          };
+
+          state.activeCancelFn = abortJob;
+
+          procVideo.onerror = () => {
+            if (finished) return;
+            finished = true;
+            cleanupAll();
+            item.status = "error";
+            item.errorMsg = UI_TEXT.errLoadVideo;
+            renderQueue();
+            resolve(false);
+          };
+
+          procVideo.onloadeddata = async () => {
+            if (finished || state.cancelRequested) {
+              abortJob();
+              return;
+            }
+            procVideo.onloadeddata = null;
+
+            try {
+              const W = procVideo.videoWidth;
+              const H = procVideo.videoHeight;
+              if (!W || !H) throw new Error(UI_TEXT.errLoadVideo);
+
+              item.width = W;
+              item.height = H;
+              item.duration = procVideo.duration || 0;
+
+              canvas.width = W;
+              canvas.height = H;
+              ctx = canvas.getContext("2d", { willReadFrequently: true });
+
+              let box = item.box;
+              if (referenceManualBox && !item.manualBoxEdited) {
+                box = {
+                  x: clamp(Math.round(referenceManualBox.nx * W), 0, W - 16),
+                  y: clamp(Math.round(referenceManualBox.ny * H), 0, H - 16),
+                  w: clamp(Math.round(referenceManualBox.nw * W), 16, W),
+                  h: clamp(Math.round(referenceManualBox.nh * H), 16, H),
+                  detected: false
+                };
+                item.box = box;
+              } else if (!box) {
+                box = getDefaultGeminiBox(W, H);
+                item.box = box;
+              }
+
+              delogoProfile = await buildMultiFrameVideoProfile(procVideo, W, H, box, state.settings, false);
+              if (finished || state.cancelRequested) {
+                abortJob();
+                return;
+              }
+
+              setItemProgress(true, `Đang xử lý video (${formatChoice.ext.toUpperCase()}): ${item.name}`, 8);
+
+              canvasStream = canvas.captureStream(30);
+              const tracks = [...canvasStream.getVideoTracks()];
+
+              try {
+                const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtxClass) {
+                  audioCtx = new AudioCtxClass();
+                  if (audioCtx.state === "suspended") await audioCtx.resume();
+                  const sourceNode = audioCtx.createMediaElementSource(procVideo);
+                  const destNode = audioCtx.createMediaStreamDestination();
+                  sourceNode.connect(destNode);
+                  destNode.stream.getAudioTracks().forEach((t) => tracks.push(t));
+                }
+              } catch {
+                try {
+                  const directStream = procVideo.captureStream ? procVideo.captureStream() : (procVideo.mozCaptureStream ? procVideo.mozCaptureStream() : null);
+                  if (directStream) directStream.getAudioTracks().forEach((t) => tracks.push(t));
+                } catch {}
+              }
+
+              combinedStream = new MediaStream(tracks);
+
+              const recOptions = {
+                videoBitsPerSecond: 18_000_000,
+                audioBitsPerSecond: 192_000
+              };
+              if (formatChoice.mime) recOptions.mimeType = formatChoice.mime;
+
+              recorder = new MediaRecorder(combinedStream, recOptions);
+              recorder.ondataavailable = (ev) => {
+                if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+              };
+
+              recorder.onstop = () => {
+                if (finished) return;
+                finished = true;
+
+                if (state.cancelRequested) {
+                  cleanupAll();
+                  item.status = "waiting";
+                  renderQueue();
+                  resolve(false);
+                  return;
+                }
+
+                const outMime = formatChoice.mime || (formatChoice.ext === "mp4" ? "video/mp4" : "video/webm");
+                const blob = new Blob(chunks, { type: outMime });
+
+                if (item.outputUrl) URL.revokeObjectURL(item.outputUrl);
+                item.outputBlob = blob;
+                item.outputUrl = URL.createObjectURL(blob);
+                item.outputExt = formatChoice.ext;
+                item.status = "done";
+
+                cleanupAll();
+                renderQueue();
+
+                if (state.selectedId === item.id) {
+                  dom.btnToggleVideoResult.style.display = "inline-flex";
+                  dom.videoInfoText.textContent = `Đã xử lý xong (${formatChoice.ext.toUpperCase()}) — bấm Xem gốc/Đã xóa để đối chiếu.`;
+                }
+                setItemProgress(true, `Hoàn tất video: ${item.name}`, 100);
+                resolve(true);
+              };
+
+              recorder.onerror = () => {
+                if (finished) return;
+                finished = true;
+                cleanupAll();
+                item.status = "error";
+                item.errorMsg = "Lỗi bộ mã hóa MediaRecorder";
+                renderQueue();
+                resolve(false);
+              };
+
+              const drawCurrentFrame = () => {
+                if (finished || state.cancelRequested) return;
+                ctx.drawImage(procVideo, 0, 0, W, H);
+                applyVideoDelogoFrame(ctx, delogoProfile, state.settings, false);
+
+                if (item.duration > 0) {
+                  const pct = clamp(8 + (procVideo.currentTime / item.duration) * 91, 8, 99);
+                  setItemProgress(true, `Đang xử lý video (${formatChoice.ext.toUpperCase()}): ${item.name}`, pct);
+                }
+              };
+
+              const scheduleNextFrame = () => {
+                if (finished || state.cancelRequested || procVideo.ended) return;
+                if (typeof procVideo.requestVideoFrameCallback === "function") {
+                  vfcId = procVideo.requestVideoFrameCallback(() => {
+                    drawCurrentFrame();
+                    scheduleNextFrame();
+                  });
+                } else {
+                  rafId = requestAnimationFrame(() => {
+                    drawCurrentFrame();
+                    scheduleNextFrame();
+                  });
+                }
+              };
+
+              procVideo.onended = () => {
+                if (finished) return;
+                drawCurrentFrame();
+                setTimeout(() => {
+                  if (recorder && recorder.state !== "inactive") recorder.stop();
+                }, 120);
+              };
+
+              recorder.start(250);
+              await procVideo.play();
+              drawCurrentFrame();
+              scheduleNextFrame();
+            } catch (err) {
+              if (finished) return;
+              finished = true;
+              cleanupAll();
+              item.status = "error";
+              item.errorMsg = err && err.message ? err.message : UI_TEXT.errProcess;
+              renderQueue();
+              resolve(false);
+            }
+          };
+        });
+      }
+
+      /* =========================================================================
+       * Batch Orchestration & Download/ZIP Export
+       * ========================================================================= */
+      function setBusyUi(busy) {
+        state.isBusy = busy;
+        dom.btnCancelJob.style.display = busy ? "inline-flex" : "none";
+        dom.btnProcessCurrent.disabled = busy || !getSelectedItem();
+        dom.btnProcessAll.disabled = busy || state.items.length === 0;
+        dom.btnClearAll.disabled = busy || state.items.length === 0;
+        dom.btnRedetect.disabled = busy || !getSelectedItem();
+        dom.btnResetBox.disabled = busy || !getSelectedItem();
+        updateActionButtons();
+      }
+
+      function getNormalizedManualBox() {
+        if (state.settings.mode !== "manual") return null;
+        const sel = getSelectedItem();
+        if (!sel || !sel.box || !sel.width || !sel.height) return null;
+        return {
+          nx: sel.box.x / sel.width,
+          ny: sel.box.y / sel.height,
+          nw: sel.box.w / sel.width,
+          nh: sel.box.h / sel.height
+        };
+      }
+
+      async function handleProcessCurrent() {
+        const item = getSelectedItem();
+        if (!item || state.isBusy) return;
+        if (item.kind !== "image" && item.kind !== "video") return;
+
+        if (item.kind === "video") exitVideoTestFrame();
+
+        state.cancelRequested = false;
+        setBusyUi(true);
+        setBatchProgress(false, 0, 0);
+
+        const ok = item.kind === "image"
+          ? await processImageItem(item, null)
+          : await processVideoItem(item, null);
+
+        setBusyUi(false);
+        setTimeout(() => {
+          if (!state.isBusy) setItemProgress(false, "", 0);
+        }, 1200);
+
+        if (state.cancelRequested) {
+          showToast(UI_TEXT.toastCancelled);
+        } else if (ok) {
+          showToast(`${UI_TEXT.toastProcessed}: ${item.name}`, "ok");
+        } else {
+          showToast(`${UI_TEXT.errProcess}: ${item.name}`, "error");
+        }
+      }
+
+      async function handleProcessAll() {
+        if (state.isBusy) return;
+        const validItems = state.items.filter((it) => it.kind === "image" || it.kind === "video");
+        if (validItems.length === 0) return;
+
+        exitVideoTestFrame();
+        state.cancelRequested = false;
+        setBusyUi(true);
+        const refManual = getNormalizedManualBox();
+
+        let doneCount = 0;
+        setBatchProgress(true, 0, validItems.length);
+
+        for (let i = 0; i < validItems.length; i++) {
+          if (state.cancelRequested) break;
+          const item = validItems[i];
+          const ok = item.kind === "image"
+            ? await processImageItem(item, refManual)
+            : await processVideoItem(item, refManual);
+          if (ok) doneCount++;
+          setBatchProgress(true, i + 1, validItems.length);
+          await new Promise((r) => setTimeout(r, 25));
+        }
+
+        setBusyUi(false);
+        setTimeout(() => {
+          if (!state.isBusy) {
+            setItemProgress(false, "", 0);
+            setBatchProgress(false, 0, 0);
+          }
+        }, 1800);
+
+        if (state.cancelRequested) {
+          showToast(UI_TEXT.toastCancelled);
+        } else {
+          showToast(`${UI_TEXT.toastBatchDone} (${doneCount}/${validItems.length})`, "ok");
+        }
+      }
+
+      function handleCancelJob() {
+        if (!state.isBusy) return;
+        state.cancelRequested = true;
+        if (typeof state.activeCancelFn === "function") {
+          state.activeCancelFn();
+        }
+      }
+
+      function triggerBlobDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      function handleDownloadCurrent() {
+        const item = getSelectedItem();
+        if (!item || !item.outputBlob) return;
+        triggerBlobDownload(item.outputBlob, `${item.baseName}_clean.${item.outputExt}`);
+      }
+
+      async function handleDownloadZip() {
+        const doneItems = state.items.filter((it) => it.status === "done" && it.outputBlob);
+        if (doneItems.length === 0) return;
+
+        if (typeof window.JSZip === "undefined") {
+          showToast(UI_TEXT.errNoZipLib, "error");
+          return;
+        }
+
+        try {
+          setBusyUi(true);
+          setItemProgress(true, "Đang đóng gói tệp ZIP...", 10);
+
+          const zip = new window.JSZip();
+          const usedNames = new Map();
+
+          for (const item of doneItems) {
+            const key = `${item.baseName}_clean.${item.outputExt}`;
+            const count = usedNames.get(key) || 0;
+            const fname = count > 0 ? `${item.baseName}_clean_${count}.${item.outputExt}` : key;
+            usedNames.set(key, count + 1);
+            zip.file(fname, item.outputBlob, { compression: "STORE" });
+          }
+
+          const zipBlob = await zip.generateAsync(
+            { type: "blob", compression: "STORE" },
+            (meta) => setItemProgress(true, "Đang tạo tệp ZIP...", meta.percent)
+          );
+
+          const stamp = new Date().toISOString().slice(0, 10);
+          triggerBlobDownload(zipBlob, `LEHA_CleanMark_${stamp}.zip`);
+          showToast(`Đã tải ZIP (${doneItems.length} tệp)`, "ok");
+        } catch {
+          showToast("Lỗi khi tạo tệp ZIP", "error");
+        } finally {
+          setBusyUi(false);
+          setItemProgress(false, "", 0);
+        }
+      }
+
+      /* =========================================================================
+       * Queue Rendering & UI Synchronization
+       * ========================================================================= */
+      function renderQueue() {
+        const total = state.items.length;
+        const done = state.items.filter((it) => it.status === "done").length;
+        dom.queueStats.textContent = `${done}/${total} xong`;
+
+        dom.queueEmpty.style.display = total === 0 ? "block" : "none";
+        dom.queueGrid.innerHTML = "";
+
+        for (const item of state.items) {
+          const card = document.createElement("div");
+          card.className = "file-card" + (item.id === state.selectedId ? " selected" : "");
+          card.dataset.id = item.id;
+
+          const thumbWrap = document.createElement("div");
+          thumbWrap.className = "file-thumb-wrap";
+
+          if (item.thumbUrl) {
+            const img = document.createElement("img");
+            img.className = "file-thumb";
+            img.src = item.thumbUrl;
+            img.alt = item.name;
+            thumbWrap.appendChild(img);
+          }
+
+          const typeTag = document.createElement("span");
+          typeTag.className = "file-type-tag";
+          typeTag.textContent = item.kind === "video" ? "VIDEO" : item.kind === "image" ? "ẢNH" : "LỖI";
+          thumbWrap.appendChild(typeTag);
+
+          const removeBtn = document.createElement("button");
+          removeBtn.type = "button";
+          removeBtn.className = "file-remove-btn";
+          removeBtn.title = "Xóa khỏi danh sách";
+          removeBtn.innerHTML = "&times;";
+          removeBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            removeItem(item.id);
+          });
+          thumbWrap.appendChild(removeBtn);
+
+          const info = document.createElement("div");
+          info.className = "file-info";
+
+          const nameEl = document.createElement("div");
+          nameEl.className = "file-name";
+          nameEl.title = item.name;
+          nameEl.textContent = item.name;
+
+          const dimsEl = document.createElement("div");
+          dimsEl.className = "file-dims";
+          dimsEl.textContent = item.width && item.height
+            ? `${item.width}x${item.height} · ${formatBytes(item.size)}`
+            : formatBytes(item.size);
+
+          const statusEl = document.createElement("span");
+          statusEl.className = "file-status " + item.status;
+          if (item.status === "waiting") statusEl.textContent = UI_TEXT.statusWaiting;
+          else if (item.status === "processing") statusEl.textContent = UI_TEXT.statusProcessing;
+          else if (item.status === "done") {
+            statusEl.textContent = item.outputExt
+              ? `${UI_TEXT.statusDone} (${item.outputExt.toUpperCase()})`
+              : UI_TEXT.statusDone;
+          } else {
+            statusEl.textContent = UI_TEXT.statusError;
+          }
+
+          info.appendChild(nameEl);
+          info.appendChild(dimsEl);
+          info.appendChild(statusEl);
+
+          if (item.status === "error" && item.errorMsg) {
+            const errEl = document.createElement("div");
+            errEl.className = "file-err-msg";
+            errEl.textContent = item.errorMsg;
+            info.appendChild(errEl);
+          }
+
+          card.appendChild(thumbWrap);
+          card.appendChild(info);
+
+          card.addEventListener("click", () => {
+            if (state.selectedId !== item.id) selectItem(item.id);
+          });
+
+          dom.queueGrid.appendChild(card);
+        }
+
+        updateActionButtons();
+      }
+
+      function updateActionButtons() {
+        const sel = getSelectedItem();
+        const hasValidSel = Boolean(sel && (sel.kind === "image" || sel.kind === "video") && sel.width > 0);
+        const hasAnyValid = state.items.some((it) => (it.kind === "image" || it.kind === "video") && it.width > 0);
+        const doneCount = state.items.filter((it) => it.status === "done" && it.outputBlob).length;
+
+        dom.btnProcessCurrent.disabled = state.isBusy || !hasValidSel;
+        dom.btnProcessAll.disabled = state.isBusy || !hasAnyValid;
+        dom.btnClearAll.disabled = state.isBusy || state.items.length === 0;
+
+        const canDownloadCurrent = Boolean(sel && sel.status === "done" && sel.outputBlob);
+        dom.btnDownloadCurrent.disabled = state.isBusy || !canDownloadCurrent;
+        dom.btnDownloadCurrent.textContent = canDownloadCurrent && sel.outputExt
+          ? `Tải file này (${sel.outputExt.toUpperCase()})`
+          : "Tải file này";
+
+        dom.btnDownloadZip.disabled = state.isBusy || doneCount === 0;
+        dom.btnDownloadZip.textContent = doneCount > 0
+          ? `Tải tất cả dạng ZIP (${doneCount})`
+          : "Tải tất cả dạng ZIP";
+      }
+
+      function setDetectionMode(mode, reDetect = false) {
+        state.settings.mode = mode;
+        saveSettings();
+        dom.modeAutoBtn.classList.toggle("active", mode === "auto");
+        dom.modeManualBtn.classList.toggle("active", mode === "manual");
+        dom.detectBadge.textContent = mode === "auto" ? "Tự động Gemini" : "Chỉnh tay";
+
+        if (reDetect && mode === "auto") handleRedetectCurrent();
+      }
+
+      function setMaskMode(maskMode) {
+        state.settings.maskMode = maskMode === "box" ? "box" : "smart";
+        saveSettings();
+        dom.maskSmartBtn.classList.toggle("active", state.settings.maskMode === "smart");
+        dom.maskBoxBtn.classList.toggle("active", state.settings.maskMode === "box");
+        scheduleRealtimePreview();
+      }
+
+      function setFillMode(fillMode) {
+        state.settings.fillMode = fillMode;
+        saveSettings();
+        dom.fillDealpha.classList.toggle("active", fillMode === "dealpha");
+        dom.fillInpaint.classList.toggle("active", fillMode === "inpaint");
+        dom.fillMirror.classList.toggle("active", fillMode === "mirror");
+        dom.fillBlur.classList.toggle("active", fillMode === "blur");
+
+        if (fillMode === "dealpha") dom.fillModeHint.textContent = UI_TEXT.fillHintDealpha;
+        else if (fillMode === "inpaint") dom.fillModeHint.textContent = UI_TEXT.fillHintInpaint;
+        else if (fillMode === "mirror") dom.fillModeHint.textContent = UI_TEXT.fillHintMirror;
+        else dom.fillModeHint.textContent = UI_TEXT.fillHintBlur;
+
+        scheduleRealtimePreview();
+      }
+
+      function setExportFormat(fmt) {
+        state.settings.exportFormat = fmt;
+        saveSettings();
+        dom.exportFormatPng.classList.toggle("active", fmt === "png");
+        dom.exportFormatJpg.classList.toggle("active", fmt === "jpg");
+      }
+
+      function applyTheme(theme) {
+        state.settings.theme = theme === "dark" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", state.settings.theme);
+        saveSettings();
+      }
+
+      async function handleRedetectCurrent() {
+        const item = getSelectedItem();
+        if (!item || !item.width || !item.height) return;
+
+        if (item.kind === "image" && state.activeImageSourceCanvas) {
+          item.box = detectGeminiLogo(state.activeImageSourceCanvas);
+          item.manualBoxEdited = false;
+        } else if (item.kind === "video") {
+          const temp = document.createElement("canvas");
+          temp.width = item.width;
+          temp.height = item.height;
+          temp.getContext("2d", { willReadFrequently: true }).drawImage(dom.previewVideo, 0, 0, item.width, item.height);
+          item.box = detectGeminiLogo(temp);
+          item.manualBoxEdited = false;
+          releaseCanvas(temp);
+        }
+
+        syncBoxSlidersToItem(item);
+        updateOverlayBoxPosition(item);
+        scheduleRealtimePreview();
+      }
+
+      function handleResetBoxCurrent() {
+        const item = getSelectedItem();
+        if (!item || !item.width || !item.height) return;
+        item.box = getDefaultGeminiBox(item.width, item.height);
+        item.manualBoxEdited = false;
+        syncBoxSlidersToItem(item);
+        updateOverlayBoxPosition(item);
+        scheduleRealtimePreview();
+      }
+
+      function applySettingsToControls() {
+        applyTheme(state.settings.theme);
+        setDetectionMode(state.settings.mode, false);
+        setMaskMode(state.settings.maskMode);
+        setFillMode(state.settings.fillMode);
+        setExportFormat(state.settings.exportFormat);
+
+        dom.inputExpand.value = state.settings.expand;
+        dom.valExpand.textContent = state.settings.expand + " px";
+        dom.inputFeather.value = state.settings.feather;
+        dom.valFeather.textContent = state.settings.feather + " px";
+        dom.inputRadius.value = state.settings.radius;
+        dom.valRadius.textContent = state.settings.radius + " px";
+        dom.inputStrength.value = state.settings.strength;
+        dom.valStrength.textContent = state.settings.strength + "%";
+      }
+
+      /* =========================================================================
+       * Event Wiring
+       * ========================================================================= */
+      function initEvents() {
+        const onFilePicked = (e) => {
+          if (e.target.files && e.target.files.length > 0) {
+            addFiles(e.target.files);
+          }
+          e.target.value = "";
+        };
+
+        dom.fileInput.addEventListener("change", onFilePicked);
+        dom.fileInputEmpty.addEventListener("change", onFilePicked);
+
+        // Allow pasting images directly from clipboard (Ctrl+V)
+        window.addEventListener("paste", (e) => {
+          if (e.clipboardData && e.clipboardData.files && e.clipboardData.files.length > 0) {
+            addFiles(e.clipboardData.files);
+          }
+        });
+
+        const handleDragOver = (e) => {
+          e.preventDefault();
+          dom.dropZone.classList.add("drag-over");
+        };
+        const handleDragLeave = () => dom.dropZone.classList.remove("drag-over");
+        const handleDrop = (e) => {
+          e.preventDefault();
+          dom.dropZone.classList.remove("drag-over");
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+            addFiles(e.dataTransfer.files);
+          }
+        };
+
+        [dom.dropZone, dom.stageViewport].forEach((zone) => {
+          zone.addEventListener("dragover", handleDragOver);
+          zone.addEventListener("dragleave", handleDragLeave);
+          zone.addEventListener("drop", handleDrop);
+        });
+
+        dom.modeAutoBtn.addEventListener("click", () => setDetectionMode("auto", true));
+        dom.modeManualBtn.addEventListener("click", () => setDetectionMode("manual", false));
+        dom.maskSmartBtn.addEventListener("click", () => setMaskMode("smart"));
+        dom.maskBoxBtn.addEventListener("click", () => setMaskMode("box"));
+        dom.btnRedetect.addEventListener("click", handleRedetectCurrent);
+        dom.btnResetBox.addEventListener("click", handleResetBoxCurrent);
+
+        [dom.fillDealpha, dom.fillInpaint, dom.fillMirror, dom.fillBlur].forEach((btn) => {
+          btn.addEventListener("click", () => setFillMode(btn.dataset.fill));
+        });
+
+        dom.exportFormatPng.addEventListener("click", () => setExportFormat("png"));
+        dom.exportFormatJpg.addEventListener("click", () => setExportFormat("jpg"));
+
+        const onBoxSliderInput = () => {
+          const item = getSelectedItem();
+          if (!item || !item.box) return;
+          setDetectionMode("manual", false);
+
+          let w = clampInt(dom.inputW.value, 16, item.width, item.box.w);
+          let h = clampInt(dom.inputH.value, 16, item.height, item.box.h);
+          let x = clampInt(dom.inputX.value, 0, Math.max(0, item.width - w), item.box.x);
+          let y = clampInt(dom.inputY.value, 0, Math.max(0, item.height - h), item.box.y);
+
+          item.box = { x, y, w, h, detected: false };
+          item.manualBoxEdited = true;
+          dom.valX.textContent = x;
+          dom.valY.textContent = y;
+          dom.valW.textContent = w;
+          dom.valH.textContent = h;
+          updateOverlayBoxPosition(item);
+          scheduleRealtimePreview();
+        };
+
+        [dom.inputX, dom.inputY, dom.inputW, dom.inputH].forEach((inp) => {
+          inp.addEventListener("input", onBoxSliderInput);
+        });
+
+        dom.inputExpand.addEventListener("input", () => {
+          state.settings.expand = clampInt(dom.inputExpand.value, 0, 26, 5);
+          dom.valExpand.textContent = state.settings.expand + " px";
+          saveSettings();
+          scheduleRealtimePreview();
+        });
+
+        dom.inputFeather.addEventListener("input", () => {
+          state.settings.feather = clampInt(dom.inputFeather.value, 0, 20, 4);
+          dom.valFeather.textContent = state.settings.feather + " px";
+          saveSettings();
+          scheduleRealtimePreview();
+        });
+
+        dom.inputRadius.addEventListener("input", () => {
+          state.settings.radius = clampInt(dom.inputRadius.value, 2, 22, 6);
+          dom.valRadius.textContent = state.settings.radius + " px";
+          saveSettings();
+          scheduleRealtimePreview();
+        });
+
+        dom.inputStrength.addEventListener("input", () => {
+          state.settings.strength = clampInt(dom.inputStrength.value, 70, 150, 110);
+          dom.valStrength.textContent = state.settings.strength + "%";
+          saveSettings();
+          scheduleRealtimePreview();
+        });
+
+        [dom.btnZoomFit, dom.btnZoom50, dom.btnZoom100].forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const z = btn.dataset.zoom;
+            state.zoom = z === "fit" ? "fit" : Number(z);
+            [dom.btnZoomFit, dom.btnZoom50, dom.btnZoom100].forEach((b) => b.classList.toggle("active", b === btn));
+            const item = getSelectedItem();
+            if (item && item.width && item.height) updateStageDimensions(item.width, item.height);
+          });
+        });
+
+        window.addEventListener("resize", () => {
+          const item = getSelectedItem();
+          if (item && item.width && item.height && state.zoom === "fit") {
+            updateStageDimensions(item.width, item.height);
+          }
+        });
+
+        dom.btnShowMask.addEventListener("click", () => {
+          state.showMaskOverlay = !state.showMaskOverlay;
+          updateCompareUi();
+          scheduleRealtimePreview();
+        });
+
+        dom.btnCompareToggle.addEventListener("click", () => {
+          state.compareEnabled = !state.compareEnabled;
+          updateCompareUi();
+        });
+
+        const startHoldOrig = (e) => {
+          if (dom.btnHoldOriginal.disabled) return;
+          e.preventDefault();
+          state.holdingOriginal = true;
+          dom.btnHoldOriginal.classList.add("btn-gold");
+          updateOverlayBoxPosition(getSelectedItem());
+          updateCompareUi();
+        };
+
+        const endHoldOrig = () => {
+          if (!state.holdingOriginal) return;
+          state.holdingOriginal = false;
+          dom.btnHoldOriginal.classList.remove("btn-gold");
+          updateOverlayBoxPosition(getSelectedItem());
+          updateCompareUi();
+        };
+
+        dom.btnHoldOriginal.addEventListener("pointerdown", startHoldOrig);
+        window.addEventListener("pointerup", endHoldOrig);
+        window.addEventListener("pointercancel", endHoldOrig);
+
+        dom.btnVideoTestFrame.addEventListener("click", () => {
+          if (state.videoTestFrameActive) exitVideoTestFrame();
+          else renderVideoTestFrame();
+        });
+
+        dom.previewVideo.addEventListener("play", () => {
+          if (state.videoTestFrameActive) exitVideoTestFrame();
+        });
+
+        dom.btnToggleVideoResult.addEventListener("click", () => {
+          const item = getSelectedItem();
+          if (!item || item.kind !== "video" || !item.outputUrl) return;
+          exitVideoTestFrame();
+          state.showingVideoResult = !state.showingVideoResult;
+          const curTime = dom.previewVideo.currentTime || 0;
+          dom.previewVideo.src = state.showingVideoResult ? item.outputUrl : item.objectUrl;
+          dom.previewVideo.currentTime = curTime;
+          dom.videoInfoText.textContent = state.showingVideoResult
+            ? `Đang xem bản đã xóa logo (${item.outputExt.toUpperCase()}).`
+            : "Đang xem video gốc — có thể chỉnh khung logo.";
+          updateOverlayBoxPosition(item);
+        });
+
+        dom.btnProcessCurrent.addEventListener("click", handleProcessCurrent);
+        dom.btnProcessAll.addEventListener("click", handleProcessAll);
+        dom.btnCancelJob.addEventListener("click", handleCancelJob);
+        dom.btnDownloadCurrent.addEventListener("click", handleDownloadCurrent);
+        dom.btnDownloadZip.addEventListener("click", handleDownloadZip);
+        dom.btnClearAll.addEventListener("click", clearAllItems);
+
+        dom.btnThemeToggle.addEventListener("click", () => {
+          applyTheme(state.settings.theme === "dark" ? "light" : "dark");
+        });
+
+        dom.btnAbout.addEventListener("click", () => dom.aboutModal.classList.add("open"));
+        dom.btnCloseAbout.addEventListener("click", () => dom.aboutModal.classList.remove("open"));
+        dom.aboutModal.addEventListener("click", (e) => {
+          if (e.target === dom.aboutModal) dom.aboutModal.classList.remove("open");
+        });
+
+        dom.btnImportExport.addEventListener("click", () => dom.configModal.classList.add("open"));
+        dom.btnCloseConfig.addEventListener("click", () => dom.configModal.classList.remove("open"));
+        dom.configModal.addEventListener("click", (e) => {
+          if (e.target === dom.configModal) dom.configModal.classList.remove("open");
+        });
+
+        dom.btnExportConfig.addEventListener("click", () => {
+          const payload = JSON.stringify({ app: "LEHA CleanMark", version: 3.1, settings: state.settings }, null, 2);
+          triggerBlobDownload(new Blob([payload], { type: "application/json" }), "leha-cleanmark-config.json");
+          showToast(UI_TEXT.toastConfigExported, "ok");
+        });
+
+        dom.configFileInput.addEventListener("change", async (e) => {
+          const file = e.target.files && e.target.files[0];
+          e.target.value = "";
+          if (!file) return;
+          try {
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            const cfg = parsed.settings || parsed;
+            state.settings = {
+              mode: cfg.mode === "manual" ? "manual" : "auto",
+              maskMode: cfg.maskMode === "box" ? "box" : "smart",
+              fillMode: ["dealpha", "inpaint", "mirror", "blur"].includes(cfg.fillMode) ? cfg.fillMode : "dealpha",
+              expand: clampInt(cfg.expand, 0, 26, defaultSettings.expand),
+              feather: clampInt(cfg.feather, 0, 20, defaultSettings.feather),
+              radius: clampInt(cfg.radius, 2, 22, defaultSettings.radius),
+              strength: clampInt(cfg.strength, 70, 150, defaultSettings.strength),
+              exportFormat: cfg.exportFormat === "jpg" ? "jpg" : "png",
+              theme: cfg.theme === "dark" ? "dark" : "light"
+            };
+            saveSettings();
+            applySettingsToControls();
+            dom.configModal.classList.remove("open");
+            showToast(UI_TEXT.toastConfigImported, "ok");
+          } catch {
+            showToast(UI_TEXT.toastConfigInvalid, "error");
+          }
+        });
+      }
+
+      /* =========================================================================
+       * Initialization
+       * ========================================================================= */
+      applySettingsToControls();
+      initEvents();
+      initBoxInteractions();
+      renderQueue();
+    })();
+  </script>
+</body>
+</html>
