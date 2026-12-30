@@ -19,3 +19,8 @@ Initial release: batch Gemini logo cleanup for images and videos, local browser 
 
 ### Changed
 - Updated CleanMark.
+
+## [1.0.5] - 2026-12-30
+
+### Changed
+- Updated CleanMark for Gemini and Veo watermark removal.
